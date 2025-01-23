@@ -5,7 +5,7 @@ import jakarta.persistence.*;
 import java.io.Serializable;
 import java.time.LocalDateTime;
 
-//JPA (Java Persistence API) anotacije za mapiranje Java klasa u tablice baze podataka
+//JPA (Java(Jakarta) Persistence API) anotacije za mapiranje Java klasa u tablice baze podataka
 @Entity
 @Table(name = "users")
 @Inheritance(strategy = InheritanceType.JOINED)
