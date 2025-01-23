@@ -6,7 +6,7 @@
         </encoder>
     </appender>
 
-    <root level="INFO">
+    <root level="WARN"> <!-- Samo WARN i ERROR -->
         <appender-ref ref="CONSOLE"/>
     </root>
 </configuration>

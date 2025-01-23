@@ -1,0 +1,20 @@
+<persistence xmlns="http://xmlns.jcp.org/xml/ns/persistence" version="2.1">
+    <persistence-unit name="libraryPU">
+        <class>hr.library.model.User</class>
+        <class>hr.library.model.Member</class>
+        <class>hr.library.model.Book</class>
+        <class>hr.library.model.Loan</class>
+        <properties>
+            <!-- URL s SSL konekcijom -->
+            <property name="jakarta.persistence.jdbc.url" value="jdbc:postgresql://library-do-user-18868342-0.e.db.ondigitalocean.com:25060/defaultdb?sslmode=require"/>
+            <property name="jakarta.persistence.jdbc.user" value="doadmin"/>
+            <property name="jakarta.persistence.jdbc.password" value="AVNS_6t6Ay9QMTkyCf04BxMV"/>
+            <property name="jakarta.persistence.jdbc.driver" value="org.postgresql.Driver"/>
+
+            <!-- Hibernate postavke -->
+            <property name="hibernate.hbm2ddl.auto" value="update"/>
+            <property name="hibernate.show_sql" value="true"/>
+            <property name="hibernate.format_sql" value="true"/>
+        </properties>
+    </persistence-unit>
+</persistence>
