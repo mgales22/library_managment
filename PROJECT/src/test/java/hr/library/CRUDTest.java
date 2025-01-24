@@ -73,23 +73,25 @@ public class CRUDTest {
 
     private static void testMembers() {
         EntityManager em = JPAUtil.getEntityManager();
-        MemberService memberService = new MemberService(new MemberRepositoryImpl(em));
+        AdminService adminService = new AdminService(
+                new AdminRepositoryImpl(em),
+                new MemberRepositoryImpl(em)
+        );
 
         try {
-            em.getTransaction().begin();
+            em.getTransaction().begin(); // Dodano
 
             System.out.println("\n--- Dodavanje člana ---");
             Member member = new Member("johndoe", "password123", "johndoe@example.com", "John", "Doe", "M001");
-            member = memberService.registerMember(member);
 
-            em.getTransaction().commit();
-
+            adminService.registerMember(member);
             System.out.println("Član dodan: " + member.getUsername());
 
             System.out.println("\n--- Dohvat svih članova ---");
-            List<Member> members = memberService.findAll();
+            List<Member> members = adminService.findAllMembers();
             members.forEach(m -> System.out.println(m.getUsername() + " - " + m.getMemberNumber()));
 
+            em.getTransaction().commit();
         } catch (Exception e) {
             if (em.getTransaction().isActive()) {
                 em.getTransaction().rollback();

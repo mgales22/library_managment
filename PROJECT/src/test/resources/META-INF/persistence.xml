@@ -5,6 +5,7 @@
     <persistence-unit name="testPU" transaction-type="RESOURCE_LOCAL">
         <provider>org.hibernate.jpa.HibernatePersistenceProvider</provider>
         <class>hr.library.model.User</class>
+        <class>hr.library.model.Admin</class>
         <class>hr.library.model.Member</class>
         <class>hr.library.model.Book</class>
         <class>hr.library.model.Loan</class>

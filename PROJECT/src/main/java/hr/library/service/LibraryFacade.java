@@ -1,91 +1,43 @@
 package hr.library.service;
 
+import hr.library.model.Admin;
 import hr.library.model.Book;
 import hr.library.model.Loan;
 import hr.library.model.Member;
 import hr.library.model.enums.BookStatus;
 import hr.library.model.enums.LoanStatus;
 import hr.library.model.enums.MemberStatus;
-
 import java.time.LocalDate;
 import java.util.List;
 
 public class LibraryFacade {
     private final BookService bookService;
     private final MemberService memberService;
+    private final AdminService adminService;
     private final LoanService loanService;
 
-    public LibraryFacade(BookService bookService, MemberService memberService, LoanService loanService) {
+    public LibraryFacade(BookService bookService, MemberService memberService,
+                         AdminService adminService, LoanService loanService) {
         this.bookService = bookService;
         this.memberService = memberService;
+        this.adminService = adminService;
         this.loanService = loanService;
     }
 
-    public Book addBook(Book book) {
-        return bookService.addBook(book);
-    }
-
-    public Book findBookById(Long id) {
-        return bookService.findBookById(id);
-    }
-
-    public Book findBookByIsbn(String isbn) {
-        return bookService.findBookByIsbn(isbn);
-    }
-
-    public List<Book> findBooksByAuthor(String author) {
-        return bookService.findByAuthor(author);
-    }
-
-    public List<Book> findBooksByStatus(BookStatus status) {
-        return bookService.findByStatus(status);
-    }
-
-    public List<Book> findAllBooks() {
-        return bookService.findAll();
-    }
-
-    public void deleteBook(Book book) {
-        bookService.deleteBook(book);
-    }
-
-    public Member registerMember(Member member) {
-        return memberService.registerMember(member);
-    }
-
-    public Member findMemberById(Long id) {
-        return memberService.findMemberById(id);
-    }
-
-    public Member findMemberByNumber(String memberNumber) {
-        return memberService.findMemberByNumber(memberNumber);
-    }
-
-    public Member findMemberByUsername(String username) {
+    // Member operations
+    public Member authenticateMember(String username) {
         return memberService.findMemberByUsername(username);
     }
 
-    public void suspendMember(Long memberId) {
-        memberService.suspendMember(memberId);
+    public Member getMemberProfile(Long memberId) {
+        return memberService.findMemberById(memberId);
     }
 
-    public void activateMember(Long memberId) {
-        memberService.activateMember(memberId);
+    public List<Book> searchAvailableBooks() {
+        return bookService.findByStatus(BookStatus.AVAILABLE);
     }
 
-    public List<Member> findMembersWithOverdueLoans() {
-        return memberService.findMembersWithOverdueLoans();
-    }
-
-    public List<Member> findMembersByStatus(MemberStatus status) {
-        return memberService.findByStatus(status);
-    }
-
-    public List<Member> findAllMembers() {
-        return memberService.findAll();
-    }
-
-    public Loan createLoan(Long memberId, Long bookId, LocalDate dueDate) {
+    public Loan borrowBook(Long memberId, Long bookId, LocalDate dueDate) {
         return loanService.createLoan(memberId, bookId, dueDate);
     }
 
@@ -93,19 +45,60 @@ public class LibraryFacade {
         loanService.returnBook(loanId);
     }
 
-    public Loan findLoanById(Long id) {
-        return loanService.findLoanById(id);
-    }
-
-    public List<Loan> findLoansByMember(Member member) {
+    public List<Loan> getMemberLoans(Member member) {
         return loanService.findByMember(member);
     }
 
-    public List<Loan> findLoansByStatus(LoanStatus status) {
-        return loanService.findByStatus(status);
+    // Admin operations
+    public Admin authenticateAdmin(String username) {
+        return adminService.findAdminByUsername(username);
     }
 
-    public List<Loan> findOverdueLoans() {
+    public Member registerNewMember(Member member) {
+        return adminService.registerMember(member);
+    }
+
+    public void suspendMember(Long memberId) {
+        adminService.suspendMember(memberId);
+    }
+
+    public void activateMember(Long memberId) {
+        adminService.activateMember(memberId);
+    }
+
+    public void deleteMember(Long memberId) {
+        adminService.deleteMember(memberId);
+    }
+
+    public List<Member> getAllMembers() {
+        return adminService.findAllMembers();
+    }
+
+    public List<Member> getMembersByStatus(MemberStatus status) {
+        return adminService.findMembersByStatus(status);
+    }
+
+    public List<Member> getMembersWithOverdueLoans() {
+        return adminService.findMembersWithOverdueLoans();
+    }
+
+    public Book addBook(Book book) {
+        return bookService.addBook(book);
+    }
+
+    public void deleteBook(Book book) {
+        bookService.deleteBook(book);
+    }
+
+    public List<Book> getAllBooks() {
+        return bookService.findAll();
+    }
+
+    public List<Loan> getAllLoans() {
+        return loanService.findByStatus(LoanStatus.ACTIVE);
+    }
+
+    public List<Loan> getOverdueLoans() {
         return loanService.findOverdueLoans();
     }
 }
