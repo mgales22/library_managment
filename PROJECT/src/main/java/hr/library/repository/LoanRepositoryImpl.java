@@ -19,19 +19,12 @@ public class LoanRepositoryImpl implements LoanRepository {
 
     @Override
     public Loan save(Loan loan) {
-        try {
-            em.getTransaction().begin();
-            if (loan.getId() == null) {
-                em.persist(loan);
-            } else {
-                loan = em.merge(loan);
-            }
-            em.getTransaction().commit();
-            return loan;
-        } catch (Exception e) {
-            em.getTransaction().rollback();
-            throw e;
+        if (loan.getId() == null) {
+            em.persist(loan);
+        } else {
+            loan = em.merge(loan);
         }
+        return loan;
     }
 
     @Override
@@ -73,13 +66,7 @@ public class LoanRepositoryImpl implements LoanRepository {
 
     @Override
     public void delete(Loan loan) {
-        try {
-            em.getTransaction().begin();
-            em.remove(em.merge(loan));
-            em.getTransaction().commit();
-        } catch (Exception e) {
-            em.getTransaction().rollback();
-            throw e;
-        }
+        em.remove(em.contains(loan) ? loan : em.merge(loan));
     }
+
 }

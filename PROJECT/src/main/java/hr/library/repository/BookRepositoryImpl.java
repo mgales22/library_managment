@@ -17,20 +17,14 @@ public class BookRepositoryImpl implements BookRepository {
 
     @Override
     public Book save(Book book) {
-        try {
-            em.getTransaction().begin();
-            if (book.getId() == null) {
-                em.persist(book);
-            } else {
-                book = em.merge(book);
-            }
-            em.getTransaction().commit();
-            return book;
-        } catch (Exception e) {
-            em.getTransaction().rollback();
-            throw e;
+        if (book.getId() == null) {
+            em.persist(book);
+        } else {
+            book = em.merge(book);
         }
+        return book;
     }
+
 
     @Override
     public Optional<Book> findById(Long id) {
@@ -69,13 +63,7 @@ public class BookRepositoryImpl implements BookRepository {
 
     @Override
     public void delete(Book book) {
-        try {
-            em.getTransaction().begin();
-            em.remove(em.merge(book));
-            em.getTransaction().commit();
-        } catch (Exception e) {
-            em.getTransaction().rollback();
-            throw e;
-        }
+        em.remove(em.contains(book) ? book : em.merge(book));
     }
+
 }

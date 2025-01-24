@@ -35,40 +35,28 @@ public class LoanService {
 
     public Loan createLoan(Long memberId, Long bookId, LocalDate dueDate) {
         try {
-            em.getTransaction().begin();
-
             Member member = memberRepository.findById(memberId)
                     .orElseThrow(() -> new MemberNotFoundException("Member not found with ID: " + memberId));
 
             Book book = bookRepository.findById(bookId)
                     .orElseThrow(() -> new BookNotFoundException("Book not found with ID: " + bookId));
 
-            if (!member.canBorrowBooks()) {
-                throw new LoanException("Member cannot borrow more books");
-            }
-
             if (!book.isAvailable()) {
                 throw new LoanException("Book is not available");
             }
 
-            book.borrowCopy();
-            bookRepository.save(book);
-
             Loan loan = new Loan(member, book, LocalDate.now(), dueDate);
-            member.addLoan(loan);
-
-            Loan savedLoan = loanRepository.save(loan);
-            em.getTransaction().commit();
-            return savedLoan;
-
+            book.borrowCopy(); // Smanji dostupne kopije knjige
+            loanRepository.save(loan);
+            return loan;
+        } catch (MemberNotFoundException | BookNotFoundException e) {
+            throw e; // Propagiraj specifične iznimke
         } catch (Exception e) {
-            em.getTransaction().rollback();
-            if (e instanceof LibraryException) {
-                throw e;
-            }
-            throw new LoanException("Failed to create loan: " + e.getMessage());
+            throw new LoanException("Failed to create loan");
         }
     }
+
+
 
     public void returnBook(Long loanId) {
         try {
@@ -87,15 +75,11 @@ public class LoanService {
 
             loan.setReturnDate(LocalDate.now());
             loan.setStatus(LoanStatus.RETURNED);
-
             loanRepository.save(loan);
-            em.getTransaction().commit();
 
+            em.getTransaction().commit();
         } catch (Exception e) {
             em.getTransaction().rollback();
-            if (e instanceof LibraryException) {
-                throw e;
-            }
             throw new LoanException("Failed to return book: " + e.getMessage());
         }
     }
@@ -127,5 +111,15 @@ public class LoanService {
         } catch (Exception e) {
             throw new LoanException("Failed to find overdue loans: " + e.getMessage());
         }
+    }
+
+    public Member findMemberByUsername(String username) {
+        return memberRepository.findByUsername(username)
+                .orElseThrow(() -> new MemberNotFoundException("Member not found with username: " + username));
+    }
+
+    public Book findBookByIsbn(String isbn) {
+        return bookRepository.findByIsbn(isbn)
+                .orElseThrow(() -> new BookNotFoundException("Book not found with ISBN: " + isbn));
     }
 }

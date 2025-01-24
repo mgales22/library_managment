@@ -17,20 +17,14 @@ public class MemberRepositoryImpl implements MemberRepository {
 
     @Override
     public Member save(Member member) {
-        try {
-            em.getTransaction().begin();
-            if (member.getId() == null) {
-                em.persist(member);
-            } else {
-                member = em.merge(member);
-            }
-            em.getTransaction().commit();
-            return member;
-        } catch (Exception e) {
-            em.getTransaction().rollback();
-            throw e;
+        if (member.getId() == null) {
+            em.persist(member);
+        } else {
+            member = em.merge(member);
         }
+        return member;
     }
+
 
     @Override
     public Optional<Member> findById(Long id) {
@@ -69,13 +63,7 @@ public class MemberRepositoryImpl implements MemberRepository {
 
     @Override
     public void delete(Member member) {
-        try {
-            em.getTransaction().begin();
-            em.remove(em.merge(member));
-            em.getTransaction().commit();
-        } catch (Exception e) {
-            em.getTransaction().rollback();
-            throw e;
-        }
+        em.remove(em.contains(member) ? member : em.merge(member));
     }
+
 }

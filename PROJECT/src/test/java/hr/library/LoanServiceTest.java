@@ -1,65 +1,103 @@
 package hr.library;
 
-import hr.library.model.Book;
-import hr.library.model.Loan;
-import hr.library.model.Member;
-import hr.library.repository.BookRepository;
-import hr.library.repository.LoanRepository;
-import hr.library.repository.MemberRepository;
+import static org.mockito.Mockito.*;
+import static org.junit.jupiter.api.Assertions.*;
+
+import hr.library.exception.LoanException;
+import hr.library.model.*;
+import hr.library.model.enums.*;
+import hr.library.repository.*;
 import hr.library.service.LoanService;
 import jakarta.persistence.EntityManager;
 import jakarta.persistence.EntityTransaction;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.extension.ExtendWith;
+import org.mockito.Mock;
+import org.mockito.junit.jupiter.MockitoExtension;
 
 import java.time.LocalDate;
 import java.util.Optional;
 
-import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
-import static org.junit.jupiter.api.Assertions.assertNotNull;
-import static org.mockito.Mockito.*;
+@ExtendWith(MockitoExtension.class)
+class LoanServiceTest {
 
-public class LoanServiceTest {
-    private LoanRepository loanRepository;
-    private BookRepository bookRepository;
-    private MemberRepository memberRepository;
+    @Mock
     private EntityManager entityManager;
+
+    @Mock
+    private LoanRepository loanRepository;
+
+    @Mock
+    private BookRepository bookRepository;
+
+    @Mock
+    private MemberRepository memberRepository;
+
+    @Mock
+    private EntityTransaction transaction;
+
     private LoanService loanService;
-    private Book testBook;
-    private Member testMember;
-    private Loan testLoan;
 
     @BeforeEach
     void setUp() {
-        loanRepository = mock(LoanRepository.class);
-        bookRepository = mock(BookRepository.class);
-        memberRepository = mock(MemberRepository.class);
-        entityManager = mock(EntityManager.class);
-
         loanService = new LoanService(loanRepository, bookRepository, memberRepository, entityManager);
-
-        testBook = new Book("123456", "Test Book", "Test Author", 2024, "Test Publisher", 1);
-        testMember = new Member("testuser", "password", "test@test.com", "Test", "User", "M001");
-        testLoan = new Loan(testMember, testBook, LocalDate.now(), LocalDate.now().plusDays(14));
     }
 
     @Test
     void createLoan_ValidLoan_Success() {
-        when(memberRepository.findById(1L)).thenReturn(Optional.of(testMember));
-        when(bookRepository.findById(1L)).thenReturn(Optional.of(testBook));
-        when(loanRepository.save(any(Loan.class))).thenReturn(testLoan);
-        when(entityManager.getTransaction()).thenReturn(mock(EntityTransaction.class));
+        // Arrange
+        Book book = mock(Book.class);
+        Member member = mock(Member.class);
 
-        Loan created = loanService.createLoan(1L, 1L, LocalDate.now().plusDays(14));
-        assertNotNull(created);
+        when(book.isAvailable()).thenReturn(true);
+        when(memberRepository.findById(1L)).thenReturn(Optional.of(member));
+        when(bookRepository.findById(1L)).thenReturn(Optional.of(book));
+        when(loanRepository.save(any(Loan.class))).thenAnswer(i -> i.getArgument(0));
+
+        // Act
+        Loan loan = loanService.createLoan(1L, 1L, LocalDate.now().plusDays(14));
+
+        // Assert
+        assertNotNull(loan);
+        assertEquals(member, loan.getMember());
+        assertEquals(book, loan.getBook());
+        verify(book).borrowCopy();
+        verify(loanRepository).save(any(Loan.class));
     }
 
     @Test
-    void returnBook_ActiveLoan_Success() {
-        when(loanRepository.findById(1L)).thenReturn(Optional.of(testLoan));
-        when(entityManager.getTransaction()).thenReturn(mock(EntityTransaction.class));
+    void returnBook_ValidLoan_Success() {
+        // Arrange
+        Book book = mock(Book.class);
+        Member member = mock(Member.class);
+        Loan loan = new Loan(member, book, LocalDate.now(), LocalDate.now().plusDays(14));
+        loan.setStatus(LoanStatus.ACTIVE);
 
-        assertDoesNotThrow(() -> loanService.returnBook(1L));
+        when(entityManager.getTransaction()).thenReturn(transaction);
+        when(loanRepository.findById(1L)).thenReturn(Optional.of(loan));
+        when(loanRepository.save(any(Loan.class))).thenReturn(loan);
+
+        // Act
+        loanService.returnBook(1L);
+
+        // Assert
+        assertEquals(LoanStatus.RETURNED, loan.getStatus());
+        assertNotNull(loan.getReturnDate());
+        verify(book).returnCopy();
+        verify(transaction).begin();
+        verify(transaction).commit();
+    }
+
+    @Test
+    void returnBook_NonExistentLoan_ThrowsException() {
+        // Arrange
+        when(entityManager.getTransaction()).thenReturn(transaction);
+        when(loanRepository.findById(1L)).thenReturn(Optional.empty());
+
+        // Act & Assert
+        assertThrows(LoanException.class, () -> loanService.returnBook(1L));
+        verify(transaction).begin();
+        verify(transaction).rollback();
     }
 }
-
