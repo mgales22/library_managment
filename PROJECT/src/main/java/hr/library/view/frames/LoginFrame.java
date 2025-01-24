@@ -1,85 +1,109 @@
 package hr.library.view.frames;
 
+import hr.library.model.Admin;
 import hr.library.model.Member;
+import hr.library.service.AdminService;
+import hr.library.service.BookService;
+import hr.library.service.LoanService;
 import hr.library.service.MemberService;
 
 import javax.swing.*;
 import java.awt.*;
 
 public class LoginFrame extends JFrame {
+    private final AdminService adminService;
+    private final MemberService memberService;
+    private final BookService bookService;
+    private final LoanService loanService;
 
-    private final MemberService memberService; // Servis za autentikaciju
-
-    public LoginFrame(MemberService memberService) {
+    public LoginFrame(AdminService adminService, MemberService memberService,
+                      BookService bookService, LoanService loanService) {
+        this.adminService = adminService;
         this.memberService = memberService;
+        this.bookService = bookService;
+        this.loanService = loanService;
 
-        // Postavljanje osnovnih parametara prozora
         setTitle("Library Management System - Login");
         setSize(400, 300);
         setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
         setLocationRelativeTo(null);
-        setLayout(new BorderLayout());
+        setLayout(new BorderLayout(10, 10));
 
-        // Gornji panel (naslov)
+        initializeComponents();
+    }
+
+    private void initializeComponents() {
         JPanel topPanel = new JPanel();
-        JLabel titleLabel = new JLabel("Login");
+        JLabel titleLabel = new JLabel("Library System Login");
         titleLabel.setFont(new Font("Arial", Font.BOLD, 24));
         topPanel.add(titleLabel);
 
-        // Središnji panel (form za unos)
-        JPanel formPanel = new JPanel(new GridLayout(3, 2, 10, 10));
-        JLabel usernameLabel = new JLabel("Username:");
-        JTextField usernameField = new JTextField();
-        JLabel passwordLabel = new JLabel("Password:");
-        JPasswordField passwordField = new JPasswordField();
-        formPanel.add(usernameLabel);
-        formPanel.add(usernameField);
-        formPanel.add(passwordLabel);
-        formPanel.add(passwordField);
+        JPanel formPanel = new JPanel(new GridBagLayout());
+        GridBagConstraints gbc = new GridBagConstraints();
+        gbc.insets = new Insets(5, 5, 5, 5);
+        gbc.fill = GridBagConstraints.HORIZONTAL;
 
-        // Donji panel (gumbi)
+        JLabel usernameLabel = new JLabel("Username:");
+        JTextField usernameField = new JTextField(20);
+        JLabel passwordLabel = new JLabel("Password:");
+        JPasswordField passwordField = new JPasswordField(20);
+
+        gbc.gridx = 0; gbc.gridy = 0;
+        formPanel.add(usernameLabel, gbc);
+        gbc.gridx = 1;
+        formPanel.add(usernameField, gbc);
+        gbc.gridx = 0; gbc.gridy = 1;
+        formPanel.add(passwordLabel, gbc);
+        gbc.gridx = 1;
+        formPanel.add(passwordField, gbc);
+
         JPanel buttonPanel = new JPanel();
         JButton loginButton = new JButton("Login");
         JButton exitButton = new JButton("Exit");
+
+        loginButton.addActionListener(e -> handleLogin(usernameField.getText(), new String(passwordField.getPassword())));
+        exitButton.addActionListener(e -> System.exit(0));
+
         buttonPanel.add(loginButton);
         buttonPanel.add(exitButton);
 
-        // Dodavanje panela u glavni prozor
         add(topPanel, BorderLayout.NORTH);
         add(formPanel, BorderLayout.CENTER);
         add(buttonPanel, BorderLayout.SOUTH);
-
-        // Akcije za gumbe
-        loginButton.addActionListener(e -> {
-            String username = usernameField.getText();
-            String password = new String(passwordField.getPassword());
-            handleLogin(username, password);
-        });
-
-        exitButton.addActionListener(e -> System.exit(0));
-        setVisible(true);
     }
 
     private void handleLogin(String username, String password) {
         try {
-            // Poziv MemberService za autentikaciju
-            Member member = memberService.findMemberByUsername(username);
-            if (member.getPassword().equals(password)) {
-                JOptionPane.showMessageDialog(this, "Login successful!", "Success", JOptionPane.INFORMATION_MESSAGE);
-                // Prebacivanje na odgovarajući dashboard
-                if (member.getUserType().name().equals("ADMINISTRATOR")) {
-                    // Otvori AdminDashboardFrame
-                    new AdminDashboardFrame().setVisible(true);
-                } else {
-                    // Otvori MemberDashboardFrame
-                    new MemberDashboardFrame().setVisible(true);
+            // Try admin login
+            try {
+                Admin admin = adminService.findAdminByUsername(username);
+                if (admin.getPassword().equals(password)) {
+                    new AdminDashboardFrame(admin, adminService, bookService, loanService).setVisible(true);
+                    dispose();
+                    return;
                 }
-                this.dispose();
-            } else {
-                JOptionPane.showMessageDialog(this, "Invalid username or password.", "Error", JOptionPane.ERROR_MESSAGE);
-            }
-        } catch (Exception e) {
-            JOptionPane.showMessageDialog(this, "Error: " + e.getMessage(), "Error", JOptionPane.ERROR_MESSAGE);
+            } catch (Exception ignored) {}
+
+            // Try member login
+            try {
+                Member member = memberService.findMemberByUsername(username);
+                if (member.getPassword().equals(password)) {
+                    new MemberDashboardFrame(member, memberService, bookService, loanService).setVisible(true);
+                    dispose();
+                    return;
+                }
+            } catch (Exception ignored) {}
+
+            JOptionPane.showMessageDialog(this,
+                    "Invalid username or password",
+                    "Login Failed",
+                    JOptionPane.ERROR_MESSAGE);
+
+        } catch (Exception ex) {
+            JOptionPane.showMessageDialog(this,
+                    "Login error: " + ex.getMessage(),
+                    "Error",
+                    JOptionPane.ERROR_MESSAGE);
         }
     }
 }

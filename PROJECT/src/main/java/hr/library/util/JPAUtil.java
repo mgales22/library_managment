@@ -6,14 +6,18 @@ import jakarta.persistence.Persistence;
 
 //Entity Manager Factory
 public class JPAUtil {
-    private static final EntityManagerFactory emf = Persistence
-            .createEntityManagerFactory("libraryPU");
+    private static EntityManagerFactory emf;
 
     public static EntityManager getEntityManager() {
+        if (emf == null) {
+            emf = Persistence.createEntityManagerFactory("libraryPU");
+        }
         return emf.createEntityManager();
     }
 
     public static void closeEntityManagerFactory() {
-        emf.close();
+        if (emf != null && emf.isOpen()) {
+            emf.close();
+        }
     }
 }
