@@ -55,7 +55,7 @@ public class LibraryFacade {
     }
 
     public Member registerNewMember(Member member) {
-        return adminService.registerMember(member);
+        return memberService.registerMember(member);
     }
 
     public void suspendMember(Long memberId) {

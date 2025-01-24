@@ -22,4 +22,11 @@ public class MemberService {
         return memberRepository.findById(id)
                 .orElseThrow(() -> new LibraryException("Member not found"));
     }
+
+    public Member registerMember(Member member) {
+        if (memberRepository.findByUsername(member.getUsername()).isPresent()) {
+            throw new LibraryException("Username already exists");
+        }
+        return memberRepository.save(member);
+    }
 }

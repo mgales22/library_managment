@@ -2,29 +2,24 @@ package hr.library.view.frames;
 
 import hr.library.model.Admin;
 import hr.library.model.Member;
-import hr.library.service.AdminService;
-import hr.library.service.BookService;
-import hr.library.service.LoanService;
-import hr.library.service.MemberService;
+import hr.library.model.User;
+import hr.library.service.*;
 
 import javax.swing.*;
 import java.awt.*;
 
 public class LoginFrame extends JFrame {
-    private final AdminService adminService;
-    private final MemberService memberService;
+    private final AuthenticationService authService;
     private final BookService bookService;
     private final LoanService loanService;
 
-    public LoginFrame(AdminService adminService, MemberService memberService,
-                      BookService bookService, LoanService loanService) {
-        this.adminService = adminService;
-        this.memberService = memberService;
+    public LoginFrame(AuthenticationService authService, BookService bookService, LoanService loanService) {
+        this.authService = authService;
         this.bookService = bookService;
         this.loanService = loanService;
 
         setTitle("Library Management System - Login");
-        setSize(400, 300);
+        setSize(400, 350);
         setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
         setLocationRelativeTo(null);
         setLayout(new BorderLayout(10, 10));
@@ -33,77 +28,72 @@ public class LoginFrame extends JFrame {
     }
 
     private void initializeComponents() {
-        JPanel topPanel = new JPanel();
+        // Top panel with title and register button
+        JPanel topPanel = new JPanel(new BorderLayout());
         JLabel titleLabel = new JLabel("Library System Login");
         titleLabel.setFont(new Font("Arial", Font.BOLD, 24));
-        topPanel.add(titleLabel);
+        topPanel.add(titleLabel, BorderLayout.CENTER);
 
-        JPanel formPanel = new JPanel(new GridBagLayout());
-        GridBagConstraints gbc = new GridBagConstraints();
-        gbc.insets = new Insets(5, 5, 5, 5);
-        gbc.fill = GridBagConstraints.HORIZONTAL;
+        JButton registerButton = new JButton("Register");
+        topPanel.add(registerButton, BorderLayout.EAST);
 
-        JLabel usernameLabel = new JLabel("Username:");
+        // Form panel
+        JPanel formPanel = new JPanel(new GridLayout(3, 2, 5, 5));
+        formPanel.setBorder(BorderFactory.createEmptyBorder(20, 20, 20, 20));
         JTextField usernameField = new JTextField(20);
-        JLabel passwordLabel = new JLabel("Password:");
         JPasswordField passwordField = new JPasswordField(20);
 
-        gbc.gridx = 0; gbc.gridy = 0;
-        formPanel.add(usernameLabel, gbc);
-        gbc.gridx = 1;
-        formPanel.add(usernameField, gbc);
-        gbc.gridx = 0; gbc.gridy = 1;
-        formPanel.add(passwordLabel, gbc);
-        gbc.gridx = 1;
-        formPanel.add(passwordField, gbc);
+        formPanel.add(new JLabel("Username:"));
+        formPanel.add(usernameField);
+        formPanel.add(new JLabel("Password:"));
+        formPanel.add(passwordField);
 
-        JPanel buttonPanel = new JPanel();
+        // Button panel
+        JPanel buttonPanel = new JPanel(new FlowLayout(FlowLayout.CENTER, 10, 0));
+
         JButton loginButton = new JButton("Login");
         JButton exitButton = new JButton("Exit");
-
-        loginButton.addActionListener(e -> handleLogin(usernameField.getText(), new String(passwordField.getPassword())));
-        exitButton.addActionListener(e -> System.exit(0));
 
         buttonPanel.add(loginButton);
         buttonPanel.add(exitButton);
 
+        // Event listeners
+        loginButton.addActionListener(e -> handleLogin(usernameField.getText(), new String(passwordField.getPassword())));
+        registerButton.addActionListener(e -> handleRegister());
+        exitButton.addActionListener(e -> System.exit(0));
+
+        // Add all panels to frame
         add(topPanel, BorderLayout.NORTH);
         add(formPanel, BorderLayout.CENTER);
         add(buttonPanel, BorderLayout.SOUTH);
     }
 
+
     private void handleLogin(String username, String password) {
         try {
-            // Try admin login
-            try {
-                Admin admin = adminService.findAdminByUsername(username);
-                if (admin.getPassword().equals(password)) {
-                    new AdminDashboardFrame(admin, adminService, bookService, loanService).setVisible(true);
-                    dispose();
-                    return;
+            if (authService.authenticateUser(username, password)) {
+                User user = authService.getUser(username);
+                if (user instanceof Admin) {
+                    new AdminDashboardFrame((Admin)user, authService, bookService, loanService).setVisible(true);
+                } else {
+                    new MemberDashboardFrame((Member)user, authService, bookService, loanService).setVisible(true);
                 }
-            } catch (Exception ignored) {}
-
-            // Try member login
-            try {
-                Member member = memberService.findMemberByUsername(username);
-                if (member.getPassword().equals(password)) {
-                    new MemberDashboardFrame(member, memberService, bookService, loanService).setVisible(true);
-                    dispose();
-                    return;
-                }
-            } catch (Exception ignored) {}
-
-            JOptionPane.showMessageDialog(this,
-                    "Invalid username or password",
-                    "Login Failed",
-                    JOptionPane.ERROR_MESSAGE);
-
+                dispose();
+            } else {
+                JOptionPane.showMessageDialog(this,
+                        "Invalid username or password",
+                        "Login Failed",
+                        JOptionPane.ERROR_MESSAGE);
+            }
         } catch (Exception ex) {
             JOptionPane.showMessageDialog(this,
                     "Login error: " + ex.getMessage(),
                     "Error",
                     JOptionPane.ERROR_MESSAGE);
         }
+    }
+
+    private void handleRegister() {
+        new RegistrationFrame(authService).setVisible(true);
     }
 }

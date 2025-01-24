@@ -23,7 +23,6 @@ public class AdminService {
                 .orElseThrow(() -> new LibraryException("Admin not found"));
     }
 
-    // Member management
     public Member registerMember(Member member) {
         if (memberRepository.findByUsername(member.getUsername()).isPresent()) {
             throw new LibraryException("Username already exists");
