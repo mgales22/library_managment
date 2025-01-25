@@ -22,7 +22,6 @@ Projekt je razvijen koristeći **MVC arhitekturu**, koja jasno odvaja odgovornos
 
 ### Ostali korišteni obrasci dizajna
 - **Repository Pattern**: Apstraktira sloj pristupa podacima radi bolje modularnosti.
-- **Dependency Injection**: Omogućuje fleksibilnost i jednostavnije testiranje.
 - **Strategy Pattern**: Koristi se za implementaciju dinamičkog filtriranja knjiga.
 - **Facade Pattern**: Koristi se za pojednostavljenje autentikacije korisnika.
 
