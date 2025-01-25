@@ -5,6 +5,10 @@ import hr.library.exception.LibraryException;
 import hr.library.model.Book;
 import hr.library.model.enums.BookStatus;
 import hr.library.repository.BookRepository;
+import hr.library.util.JPAUtil;
+import jakarta.persistence.EntityManager;
+import jakarta.persistence.Query;
+
 import java.util.List;
 import java.util.Optional;
 
@@ -20,7 +24,17 @@ public class BookService {
 
     public Book addBook(Book book) {
         try {
-            return bookRepository.save(book);
+            EntityManager em = JPAUtil.getEntityManager();
+            em.getTransaction().begin();
+            Book savedBook;
+            if (book.getId() == null) {
+                em.persist(book);
+                savedBook = book;
+            } else {
+                savedBook = em.merge(book);
+            }
+            em.getTransaction().commit();
+            return savedBook;
         } catch (Exception e) {
             throw new LibraryException("Failed to add book: " + e.getMessage());
         }
@@ -62,7 +76,17 @@ public class BookService {
 
     public void deleteBook(Book book) {
         try {
-            bookRepository.delete(book);
+            EntityManager em = JPAUtil.getEntityManager();
+            em.getTransaction().begin();
+
+            // Obriši sve povezane posudbe prije brisanja knjige
+            Query deleteLoansQuery = em.createQuery("DELETE FROM Loan l WHERE l.book.id = :bookId");
+            deleteLoansQuery.setParameter("bookId", book.getId());
+            deleteLoansQuery.executeUpdate();
+
+            // Zatim obriši knjigu
+            em.remove(em.contains(book) ? book : em.merge(book));
+            em.getTransaction().commit();
         } catch (Exception e) {
             throw new LibraryException("Failed to delete book: " + e.getMessage());
         }

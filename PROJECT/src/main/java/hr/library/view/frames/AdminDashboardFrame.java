@@ -1,19 +1,29 @@
 package hr.library.view.frames;
 
 import hr.library.model.Admin;
-import hr.library.service.AdminService;
 import hr.library.service.AuthenticationService;
 import hr.library.service.BookService;
 import hr.library.service.LoanService;
+import hr.library.view.panels.BookManagementPanel;
 
 import javax.swing.*;
 import java.awt.*;
+import java.awt.event.ActionEvent;
+import java.awt.event.ActionListener;
 
-public class AdminDashboardFrame extends JFrame {
+public class AdminDashboardFrame extends JFrame implements ActionListener {
     private final Admin admin;
     private final AuthenticationService authService;
     private final BookService bookService;
     private final LoanService loanService;
+    private CardLayout cardLayout;
+    private JPanel mainPanel;
+
+    private static final String MANAGE_BOOKS = "MANAGE_BOOKS";
+    private static final String MANAGE_MEMBERS = "MANAGE_MEMBERS";
+    private static final String VIEW_REPORTS = "VIEW_REPORTS";
+    private static final String LOGOUT = "LOGOUT";
+    private static final String DASHBOARD = "DASHBOARD";
 
     public AdminDashboardFrame(Admin admin, AuthenticationService authService,
                                BookService bookService, LoanService loanService) {
@@ -32,35 +42,41 @@ public class AdminDashboardFrame extends JFrame {
     }
 
     private void initializeComponents() {
-        // Top Panel
         JPanel topPanel = new JPanel();
         JLabel titleLabel = new JLabel("Admin Dashboard - " + admin.getUsername());
         titleLabel.setFont(new Font("Arial", Font.BOLD, 24));
         topPanel.add(titleLabel);
 
-        // Center Panel with Grid Layout
         JPanel centerPanel = new JPanel(new GridLayout(2, 2, 10, 10));
         centerPanel.setBorder(BorderFactory.createEmptyBorder(10, 10, 10, 10));
 
         JButton manageBooksButton = createStyledButton("Manage Books", "Book management");
+        manageBooksButton.setActionCommand(MANAGE_BOOKS);
+        manageBooksButton.addActionListener(this);
+
         JButton manageMembersButton = createStyledButton("Manage Members", "Member management");
+        manageMembersButton.setActionCommand(MANAGE_MEMBERS);
+        manageMembersButton.addActionListener(this);
+
         JButton viewReportsButton = createStyledButton("View Reports", "View library reports");
+        viewReportsButton.setActionCommand(VIEW_REPORTS);
+        viewReportsButton.addActionListener(this);
+
         JButton logoutButton = createStyledButton("Logout", "Exit to login screen");
+        logoutButton.setActionCommand(LOGOUT);
+        logoutButton.addActionListener(this);
 
         centerPanel.add(manageBooksButton);
         centerPanel.add(manageMembersButton);
         centerPanel.add(viewReportsButton);
         centerPanel.add(logoutButton);
 
-        // Add components to frame
-        add(topPanel, BorderLayout.NORTH);
-        add(centerPanel, BorderLayout.CENTER);
+        cardLayout = new CardLayout();
+        mainPanel = new JPanel(cardLayout);
+        mainPanel.add(centerPanel, DASHBOARD);
 
-        // Button Actions
-        manageBooksButton.addActionListener(e -> handleManageBooks());
-        manageMembersButton.addActionListener(e -> handleManageMembers());
-        viewReportsButton.addActionListener(e -> handleViewReports());
-        logoutButton.addActionListener(e -> handleLogout());
+        add(topPanel, BorderLayout.NORTH);
+        add(mainPanel, BorderLayout.CENTER);
     }
 
     private JButton createStyledButton(String text, String tooltip) {
@@ -70,22 +86,37 @@ public class AdminDashboardFrame extends JFrame {
         return button;
     }
 
+    @Override
+    public void actionPerformed(ActionEvent e) {
+        String command = e.getActionCommand();
+        System.out.println("Action performed: " + command); // Debug
+
+        switch (command) {
+            case MANAGE_BOOKS -> handleManageBooks();
+            case MANAGE_MEMBERS -> handleManageMembers();
+            case VIEW_REPORTS -> handleViewReports();
+            case LOGOUT -> handleLogout();
+        }
+    }
+
     private void handleManageBooks() {
-        // Implement book management functionality
-        JOptionPane.showMessageDialog(this, "Book Management Module",
-                "Coming Soon", JOptionPane.INFORMATION_MESSAGE);
+        BookManagementPanel bookPanel = new BookManagementPanel(bookService);
+        mainPanel.add(bookPanel, "BOOKS");
+        cardLayout.show(mainPanel, "BOOKS");
+        mainPanel.revalidate();
+        mainPanel.repaint();
     }
 
     private void handleManageMembers() {
-        // Implement member management functionality
         JOptionPane.showMessageDialog(this, "Member Management Module",
                 "Coming Soon", JOptionPane.INFORMATION_MESSAGE);
+        cardLayout.show(mainPanel, DASHBOARD);
     }
 
     private void handleViewReports() {
-        // Implement reports functionality
         JOptionPane.showMessageDialog(this, "Reports Module",
                 "Coming Soon", JOptionPane.INFORMATION_MESSAGE);
+        cardLayout.show(mainPanel, DASHBOARD);
     }
 
     private void handleLogout() {
