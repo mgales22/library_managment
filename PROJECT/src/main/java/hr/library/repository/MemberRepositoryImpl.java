@@ -3,6 +3,7 @@ package hr.library.repository;
 import hr.library.model.Member;
 import hr.library.model.enums.MemberStatus;
 import jakarta.persistence.EntityManager;
+import jakarta.persistence.EntityTransaction;
 import jakarta.persistence.TypedQuery;
 import java.util.List;
 import java.util.Optional;
@@ -17,13 +18,25 @@ public class MemberRepositoryImpl implements MemberRepository {
 
     @Override
     public Member save(Member member) {
-        if (member.getId() == null) {
-            em.persist(member);
-        } else {
-            member = em.merge(member);
+        EntityTransaction transaction = em.getTransaction();
+        try {
+            transaction.begin();
+            if (member.getId() == null) {
+                em.persist(member); // Sprema novog korisnika
+            } else {
+                em.merge(member); // Ažurira postojećeg korisnika
+            }
+            transaction.commit();
+        } catch (Exception e) {
+            if (transaction.isActive()) {
+                transaction.rollback(); // Povrat na staro stanje
+            }
+            throw new RuntimeException("Failed to save member: " + e.getMessage());
         }
         return member;
     }
+
+
 
 
     @Override

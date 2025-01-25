@@ -3,6 +3,8 @@ package hr.library.service;
 import hr.library.exception.LibraryException;
 import hr.library.model.Member;
 import hr.library.repository.MemberRepository;
+import hr.library.util.JPAUtil;
+import jakarta.persistence.EntityManager;
 
 public class MemberService {
     private final MemberRepository memberRepository;
@@ -24,9 +26,21 @@ public class MemberService {
     }
 
     public Member registerMember(Member member) {
-        if (memberRepository.findByUsername(member.getUsername()).isPresent()) {
-            throw new LibraryException("Username already exists");
+        EntityManager em = JPAUtil.getEntityManager();
+        try {
+            em.getTransaction().begin();
+            if (memberRepository.findByUsername(member.getUsername()).isPresent()) {
+                throw new LibraryException("Username already exists");
+            }
+            Member savedMember = memberRepository.save(member);
+            em.getTransaction().commit();
+            return savedMember;
+        } catch (Exception e) {
+            em.getTransaction().rollback();
+            throw new LibraryException("Registration failed: " + e.getMessage());
+        } finally {
+            em.close();
         }
-        return memberRepository.save(member);
     }
+
 }

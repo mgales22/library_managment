@@ -61,27 +61,34 @@ public class RegistrationFrame extends JFrame {
         // Register Button Action
         registerButton.addActionListener(e -> {
             try {
+                // Prikupljanje podataka iz polja
                 String username = usernameField.getText();
                 String password = new String(passwordField.getPassword());
                 String email = emailField.getText();
                 String firstName = firstNameField.getText();
                 String lastName = lastNameField.getText();
-                String memberNumber = generateMemberNumber();
 
+                // Validacija unosa
                 if (validateFields(username, password, email, firstName, lastName)) {
-                    Member newMember = new Member(username, password, email,
-                            firstName, lastName, memberNumber);
+                    // Stvaranje novog člana
+                    Member newMember = new Member(username, password, email, firstName, lastName, generateMemberNumber());
 
-                    authService.registerMember(newMember);
-                    JOptionPane.showMessageDialog(this,
-                            "Registration successful!\nYour member number is: " + memberNumber,
-                            "Success", JOptionPane.INFORMATION_MESSAGE);
+                    // Pozivanje servisa za registraciju
+                    try {
+                        authService.registerMember(newMember);
+                        System.out.println("Član uspješno registriran: " + newMember.getUsername());
+                        JOptionPane.showMessageDialog(this, "Registration successful!", "Success", JOptionPane.INFORMATION_MESSAGE);
+                    } catch (Exception ex) {
+                        System.err.println("Greška prilikom registracije: " + ex.getMessage());
+                        JOptionPane.showMessageDialog(this, "Registration failed: " + ex.getMessage(), "Error", JOptionPane.ERROR_MESSAGE);
+                    }
+
+                    // Potvrda i zatvaranje
+                    JOptionPane.showMessageDialog(this, "Registration successful!", "Success", JOptionPane.INFORMATION_MESSAGE);
                     dispose();
                 }
             } catch (Exception ex) {
-                JOptionPane.showMessageDialog(this,
-                        "Registration failed: " + ex.getMessage(),
-                        "Error", JOptionPane.ERROR_MESSAGE);
+                JOptionPane.showMessageDialog(this, "Registration failed: " + ex.getMessage(), "Error", JOptionPane.ERROR_MESSAGE);
             }
         });
 
@@ -89,28 +96,20 @@ public class RegistrationFrame extends JFrame {
         cancelButton.addActionListener(e -> dispose());
     }
 
-    private boolean validateFields(String username, String password,
-                                   String email, String firstName, String lastName) {
-        if (username.trim().isEmpty() || password.trim().isEmpty()
-                || email.trim().isEmpty() || firstName.trim().isEmpty()
-                || lastName.trim().isEmpty()) {
-            JOptionPane.showMessageDialog(this,
-                    "All fields are required",
-                    "Validation Error", JOptionPane.ERROR_MESSAGE);
+    private boolean validateFields(String username, String password, String email, String firstName, String lastName) {
+        if (username.trim().isEmpty() || password.trim().isEmpty() || email.trim().isEmpty() ||
+                firstName.trim().isEmpty() || lastName.trim().isEmpty()) {
+            JOptionPane.showMessageDialog(this, "All fields are required", "Validation Error", JOptionPane.ERROR_MESSAGE);
             return false;
         }
 
         if (!email.matches("^[A-Za-z0-9+_.-]+@(.+)$")) {
-            JOptionPane.showMessageDialog(this,
-                    "Invalid email format",
-                    "Validation Error", JOptionPane.ERROR_MESSAGE);
+            JOptionPane.showMessageDialog(this, "Invalid email format", "Validation Error", JOptionPane.ERROR_MESSAGE);
             return false;
         }
 
         if (password.length() < 6) {
-            JOptionPane.showMessageDialog(this,
-                    "Password must be at least 6 characters long",
-                    "Validation Error", JOptionPane.ERROR_MESSAGE);
+            JOptionPane.showMessageDialog(this, "Password must be at least 6 characters long", "Validation Error", JOptionPane.ERROR_MESSAGE);
             return false;
         }
 
