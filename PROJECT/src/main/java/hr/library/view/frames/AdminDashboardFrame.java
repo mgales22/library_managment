@@ -7,6 +7,7 @@ import hr.library.service.LoanService;
 import hr.library.service.MemberService;
 import hr.library.view.panels.BookManagementPanel;
 import hr.library.view.panels.ManageMembersPanel;
+import hr.library.view.panels.ViewReportsPanel;
 
 import javax.swing.*;
 import java.awt.*;
@@ -118,9 +119,15 @@ public class AdminDashboardFrame extends JFrame implements ActionListener {
     }
 
     private void handleViewReports() {
-        JOptionPane.showMessageDialog(this, "Reports Module",
-                "Coming Soon", JOptionPane.INFORMATION_MESSAGE);
-        cardLayout.show(mainPanel, DASHBOARD);
+        ViewReportsPanel reportsPanel = new ViewReportsPanel(
+                bookService,
+                loanService,
+                authService.getMemberService(),
+                mainPanel,
+                cardLayout
+        );
+        mainPanel.add(reportsPanel, VIEW_REPORTS);
+        cardLayout.show(mainPanel, VIEW_REPORTS);
     }
 
     private void handleLogout() {
