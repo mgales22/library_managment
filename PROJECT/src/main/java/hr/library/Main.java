@@ -18,7 +18,6 @@ public class Main {
             initializeServices(em);
         });
     }
-
     /**
      * Initializes the services and the main frame of the application.
      *
