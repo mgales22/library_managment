@@ -115,20 +115,28 @@ public class LoanService {
     }
 
     public List<Loan> findOverdueLoans() {
+        List<Loan> overdueLoans = loanRepository.findOverdueLoans();
+        EntityManager em = JPAUtil.getEntityManager();
+        EntityTransaction tx = em.getTransaction();
+
         try {
-            return loanRepository.findOverdueLoans();
+            tx.begin();
+            for (Loan loan : overdueLoans) {
+                if (loan.getStatus() == LoanStatus.ACTIVE) {
+                    loan.setStatus(LoanStatus.OVERDUE);
+                    em.merge(loan);
+                }
+            }
+            tx.commit();
         } catch (Exception e) {
-            throw new LoanException("Failed to find overdue loans: " + e.getMessage());
+            if (tx.isActive()) {
+                tx.rollback();
+            }
+            throw new LoanException("Failed to update overdue loans: " + e.getMessage());
+        } finally {
+            em.close();
         }
+        return overdueLoans;
     }
 
-    public Member findMemberByUsername(String username) {
-        return memberRepository.findByUsername(username)
-                .orElseThrow(() -> new MemberNotFoundException("Member not found with username: " + username));
-    }
-
-    public Book findBookByIsbn(String isbn) {
-        return bookRepository.findByIsbn(isbn)
-                .orElseThrow(() -> new BookNotFoundException("Book not found with ISBN: " + isbn));
-    }
 }

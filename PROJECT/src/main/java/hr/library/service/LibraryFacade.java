@@ -6,7 +6,7 @@ import hr.library.model.Loan;
 import hr.library.model.Member;
 import hr.library.model.enums.BookStatus;
 import hr.library.model.enums.LoanStatus;
-import hr.library.model.enums.MemberStatus;
+
 import java.time.LocalDate;
 import java.util.List;
 
@@ -58,9 +58,6 @@ public class LibraryFacade {
         return memberService.registerMember(member);
     }
 
-    public void suspendMember(Long memberId) {
-        adminService.suspendMember(memberId);
-    }
 
     public void activateMember(Long memberId) {
         adminService.activateMember(memberId);
@@ -72,10 +69,6 @@ public class LibraryFacade {
 
     public List<Member> getAllMembers() {
         return adminService.findAllMembers();
-    }
-
-    public List<Member> getMembersByStatus(MemberStatus status) {
-        return adminService.findMembersByStatus(status);
     }
 
     public List<Member> getMembersWithOverdueLoans() {

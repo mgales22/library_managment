@@ -4,5 +4,4 @@ public enum LoanStatus {
     ACTIVE,
     OVERDUE,
     RETURNED,
-    LOST
 }

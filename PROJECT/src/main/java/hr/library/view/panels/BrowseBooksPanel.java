@@ -6,6 +6,9 @@ import hr.library.model.Member;
 import hr.library.model.enums.BookStatus;
 import hr.library.service.BookService;
 import hr.library.service.LoanService;
+import hr.library.service.filter.strategy.AuthorFilter;
+import hr.library.service.filter.strategy.BookFilterStrategy;
+import hr.library.service.filter.strategy.YearFilter;
 import hr.library.util.JPAUtil;
 import jakarta.persistence.EntityManager;
 
@@ -24,6 +27,9 @@ public class BrowseBooksPanel extends JPanel {
     private DefaultTableModel tableModel;
     private JTable bookTable;
     private JTextField searchField;
+    private JComboBox<String> filterTypeComboBox;
+    private BookFilterStrategy currentFilter;
+    private List<Book> currentBooks;
 
     public BrowseBooksPanel(BookService bookService, LoanService loanService,
                             Member member, JPanel mainPanel, CardLayout cardLayout) {
@@ -40,29 +46,29 @@ public class BrowseBooksPanel extends JPanel {
     }
 
     private void initializeComponents() {
-        // Top Panel with Search
-        JPanel topPanel = new JPanel(new BorderLayout(10, 10));
-        JPanel searchPanel = new JPanel(new FlowLayout(FlowLayout.LEFT));
-        JLabel titleLabel = new JLabel("Available Books");
-        titleLabel.setFont(new Font("Arial", Font.BOLD, 20));
+        // Search and Filter Panel
+        JPanel topPanel = new JPanel(new FlowLayout(FlowLayout.LEFT));
 
+        // Search components
         searchField = new JTextField(20);
         JButton searchButton = new JButton("Search");
-        JButton resetButton = new JButton("Reset");
+
+        // Filter components
+        filterTypeComboBox = new JComboBox<>(new String[]{"No Filter", "By Year", "By Author"});
+        JButton applyFilterButton = new JButton("Apply Filter");
 
         searchButton.addActionListener(e -> searchBooks());
-        resetButton.addActionListener(e -> loadBooks());
+        applyFilterButton.addActionListener(e -> applyFilter());
 
-        searchPanel.add(new JLabel("Search:"));
-        searchPanel.add(searchField);
-        searchPanel.add(searchButton);
-        searchPanel.add(resetButton);
+        topPanel.add(new JLabel("Search:"));
+        topPanel.add(searchField);
+        topPanel.add(searchButton);
+        topPanel.add(new JLabel("Filter:"));
+        topPanel.add(filterTypeComboBox);
+        topPanel.add(applyFilterButton);
 
-        topPanel.add(titleLabel, BorderLayout.WEST);
-        topPanel.add(searchPanel, BorderLayout.EAST);
-
-        // Table Panel
-        String[] columns = {"ISBN", "Title", "Author", "Publication Year", "Publisher", "Available/Total", "Status"};
+        // Books Table
+        String[] columns = {"ISBN", "Title", "Author", "Publication Year", "Available Copies", "Status"};
         tableModel = new DefaultTableModel(columns, 0) {
             @Override
             public boolean isCellEditable(int row, int column) {
@@ -70,37 +76,70 @@ public class BrowseBooksPanel extends JPanel {
             }
         };
         bookTable = new JTable(tableModel);
-        bookTable.getSelectionModel().setSelectionMode(ListSelectionModel.SINGLE_SELECTION);
         JScrollPane scrollPane = new JScrollPane(bookTable);
 
         // Button Panel
         JPanel buttonPanel = new JPanel(new FlowLayout(FlowLayout.RIGHT));
         JButton borrowButton = new JButton("Borrow Selected Book");
         JButton backButton = new JButton("Back to Dashboard");
+        JButton resetButton = new JButton("Reset Filters");
 
         borrowButton.addActionListener(e -> handleBorrowBook());
         backButton.addActionListener(e -> cardLayout.show(mainPanel, "DASHBOARD"));
+        resetButton.addActionListener(e -> resetFilters());
 
         buttonPanel.add(borrowButton);
+        buttonPanel.add(resetButton);
         buttonPanel.add(backButton);
 
-        // Main Layout
         add(topPanel, BorderLayout.NORTH);
         add(scrollPane, BorderLayout.CENTER);
         add(buttonPanel, BorderLayout.SOUTH);
     }
 
-    private void loadBooks() {
-        tableModel.setRowCount(0);
-        try {
-            List<Book> books = bookService.findByStatus(BookStatus.AVAILABLE);
-            displayBooks(books);
-        } catch (Exception ex) {
-            JOptionPane.showMessageDialog(this,
-                    "Error loading books: " + ex.getMessage(),
-                    "Error",
-                    JOptionPane.ERROR_MESSAGE);
+    private void applyFilter() {
+        String filterType = (String) filterTypeComboBox.getSelectedItem();
+        String searchValue = searchField.getText().trim();
+
+        if (searchValue.isEmpty() && !filterType.equals("No Filter")) {
+            JOptionPane.showMessageDialog(this, "Please enter a search value");
+            return;
         }
+
+        try {
+            switch (filterType) {
+                case "By Year" -> {
+                    int year = Integer.parseInt(searchValue);
+                    currentFilter = new YearFilter(year);
+                }
+                case "By Author" -> currentFilter = new AuthorFilter(searchValue);
+                default -> currentFilter = null;
+            }
+            refreshTableWithFilter();
+        } catch (NumberFormatException e) {
+            JOptionPane.showMessageDialog(this, "Please enter a valid year");
+        }
+    }
+
+    private void refreshTableWithFilter() {
+        if (currentFilter != null) {
+            List<Book> filteredBooks = currentFilter.filter(currentBooks);
+            updateTableData(filteredBooks);
+        } else {
+            updateTableData(currentBooks);
+        }
+    }
+
+    private void resetFilters() {
+        currentFilter = null;
+        filterTypeComboBox.setSelectedItem("No Filter");
+        searchField.setText("");
+        refreshTableWithFilter();
+    }
+
+    private void loadBooks() {
+        currentBooks = bookService.findAll();
+        updateTableData(currentBooks);
     }
 
     private void searchBooks() {
@@ -110,20 +149,11 @@ public class BrowseBooksPanel extends JPanel {
             return;
         }
 
-        try {
-            List<Book> books = bookService.findByAuthor(searchTerm);
-            displayBooks(books.stream()
-                    .filter(book -> book.getStatus() == BookStatus.AVAILABLE)
-                    .toList());
-        } catch (Exception ex) {
-            JOptionPane.showMessageDialog(this,
-                    "Error searching books: " + ex.getMessage(),
-                    "Error",
-                    JOptionPane.ERROR_MESSAGE);
-        }
+        currentBooks = bookService.findByAuthor(searchTerm);
+        refreshTableWithFilter();
     }
 
-    private void displayBooks(List<Book> books) {
+    private void updateTableData(List<Book> books) {
         tableModel.setRowCount(0);
         for (Book book : books) {
             tableModel.addRow(new Object[]{
@@ -131,7 +161,6 @@ public class BrowseBooksPanel extends JPanel {
                     book.getTitle(),
                     book.getAuthor(),
                     book.getPublicationYear(),
-                    book.getPublisher(),
                     book.getAvailableCopies() + "/" + book.getTotalCopies(),
                     book.getStatus()
             });
