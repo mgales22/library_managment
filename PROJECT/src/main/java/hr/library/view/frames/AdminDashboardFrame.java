@@ -4,7 +4,9 @@ import hr.library.model.Admin;
 import hr.library.service.AuthenticationService;
 import hr.library.service.BookService;
 import hr.library.service.LoanService;
+import hr.library.service.MemberService;
 import hr.library.view.panels.BookManagementPanel;
+import hr.library.view.panels.ManageMembersPanel;
 
 import javax.swing.*;
 import java.awt.*;
@@ -100,7 +102,7 @@ public class AdminDashboardFrame extends JFrame implements ActionListener {
     }
 
     private void handleManageBooks() {
-        BookManagementPanel bookPanel = new BookManagementPanel(bookService);
+        BookManagementPanel bookPanel = new BookManagementPanel(bookService,mainPanel,cardLayout);
         mainPanel.add(bookPanel, "BOOKS");
         cardLayout.show(mainPanel, "BOOKS");
         mainPanel.revalidate();
@@ -108,9 +110,11 @@ public class AdminDashboardFrame extends JFrame implements ActionListener {
     }
 
     private void handleManageMembers() {
-        JOptionPane.showMessageDialog(this, "Member Management Module",
-                "Coming Soon", JOptionPane.INFORMATION_MESSAGE);
-        cardLayout.show(mainPanel, DASHBOARD);
+        ManageMembersPanel membersPanel = new ManageMembersPanel(authService.getMemberService(), mainPanel, cardLayout);
+        mainPanel.add(membersPanel, MANAGE_MEMBERS);
+        cardLayout.show(mainPanel, MANAGE_MEMBERS);
+        mainPanel.revalidate();
+        mainPanel.repaint();
     }
 
     private void handleViewReports() {
@@ -123,4 +127,9 @@ public class AdminDashboardFrame extends JFrame implements ActionListener {
         new LoginFrame(authService, bookService, loanService).setVisible(true);
         this.dispose();
     }
+
+    public void showDashboard() {
+        cardLayout.show(mainPanel, DASHBOARD);
+    }
+
 }

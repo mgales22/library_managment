@@ -38,4 +38,8 @@ public class AuthenticationService {
             return adminService.findAdminByUsername(username);
         }
     }
+
+    public MemberService getMemberService() {
+        return memberService;
+    }
 }

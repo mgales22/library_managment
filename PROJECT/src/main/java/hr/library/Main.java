@@ -37,4 +37,5 @@ public class Main {
         LoginFrame loginFrame = new LoginFrame(authService, bookService, loanService);
         loginFrame.setVisible(true);
     }
+
 }

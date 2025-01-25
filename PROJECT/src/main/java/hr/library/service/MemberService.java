@@ -2,9 +2,12 @@ package hr.library.service;
 
 import hr.library.exception.LibraryException;
 import hr.library.model.Member;
+import hr.library.model.enums.MemberStatus;
 import hr.library.repository.MemberRepository;
 import hr.library.util.JPAUtil;
 import jakarta.persistence.EntityManager;
+
+import java.util.List;
 
 public class MemberService {
     private final MemberRepository memberRepository;
@@ -43,4 +46,20 @@ public class MemberService {
         }
     }
 
+    public List<Member> getAllMembers() {
+        return memberRepository.findAll();
+    }
+
+    public void suspendMember(Long memberId, String reason) {
+        Member member = memberRepository.findById(memberId)
+                .orElseThrow(() -> new IllegalArgumentException("Member not found"));
+        member.setStatus(MemberStatus.SUSPENDED);
+        memberRepository.save(member);
+    }
+
+    public void deleteMember(Long memberId) {
+        Member member = memberRepository.findById(memberId)
+                .orElseThrow(() -> new IllegalArgumentException("Member not found"));
+        memberRepository.delete(member);
+    }
 }

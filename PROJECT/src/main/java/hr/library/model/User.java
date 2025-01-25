@@ -57,6 +57,9 @@ public abstract class User implements Serializable {
         this.userType = userType;
     }
 
+    public String getEmail() {
+        return email;
+    }
     public Long getId() {
         return id;
     }

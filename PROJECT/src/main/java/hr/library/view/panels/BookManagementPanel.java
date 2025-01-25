@@ -2,6 +2,8 @@ package hr.library.view.panels;
 
 import hr.library.model.Book;
 import hr.library.service.BookService;
+import hr.library.view.frames.AdminDashboardFrame;
+
 import javax.swing.*;
 import javax.swing.table.DefaultTableModel;
 import java.awt.*;
@@ -9,12 +11,17 @@ import java.util.List;
 
 public class BookManagementPanel extends JPanel {
     private final BookService bookService;
+    private final JPanel mainPanel;
+    private final CardLayout cardLayout;
     private JTable bookTable;
     private DefaultTableModel tableModel;
     private JTextField isbnField, titleField, authorField, yearField, publisherField, copiesField;
 
-    public BookManagementPanel(BookService bookService) {
+    public BookManagementPanel(BookService bookService, JPanel mainPanel, CardLayout cardLayout) {
         this.bookService = bookService;
+        this.mainPanel = mainPanel;
+        this.cardLayout = cardLayout;
+
         setLayout(new BorderLayout(10, 10));
         setBorder(BorderFactory.createEmptyBorder(10, 10, 10, 10));
         initializeComponents();
@@ -49,12 +56,14 @@ public class BookManagementPanel extends JPanel {
         JButton addButton = new JButton("Add Book");
         JButton deleteButton = new JButton("Delete Book");
         JButton clearButton = new JButton("Clear Fields");
+        JButton returnButton = new JButton("Return");
 
         deleteButton.setEnabled(false);
 
         buttonPanel.add(addButton);
         buttonPanel.add(deleteButton);
         buttonPanel.add(clearButton);
+        buttonPanel.add(returnButton);
 
         // Table
         String[] columns = {"ISBN", "Title", "Author", "Year", "Publisher", "Available/Total", "Status"};
@@ -79,12 +88,20 @@ public class BookManagementPanel extends JPanel {
         addButton.addActionListener(e -> handleAddBook());
         deleteButton.addActionListener(e -> handleDeleteBook());
         clearButton.addActionListener(e -> clearFields());
+        returnButton.addActionListener(e -> handleReturn());
 
         bookTable.getSelectionModel().addListSelectionListener(e -> {
             int selectedRow = bookTable.getSelectedRow();
             deleteButton.setEnabled(selectedRow != -1);
         });
     }
+    private void handleReturn() {
+        JFrame parentFrame = (JFrame) SwingUtilities.getWindowAncestor(this);
+        if (parentFrame instanceof AdminDashboardFrame adminDashboardFrame) {
+            adminDashboardFrame.showDashboard(); // Pozovi metodu za prikaz dashboarda
+        }
+    }
+
 
     public void handleAddBook() {
         try {

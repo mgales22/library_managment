@@ -76,7 +76,16 @@ public class MemberRepositoryImpl implements MemberRepository {
 
     @Override
     public void delete(Member member) {
-        em.remove(em.contains(member) ? member : em.merge(member));
+        EntityTransaction transaction = em.getTransaction();
+        try {
+            transaction.begin();
+            em.remove(em.contains(member) ? member : em.merge(member));
+            transaction.commit();
+        } catch (Exception e) {
+            if (transaction.isActive()) {
+                transaction.rollback();
+            }
+            throw e;
+        }
     }
-
 }
