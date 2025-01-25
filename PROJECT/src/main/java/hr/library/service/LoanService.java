@@ -60,11 +60,14 @@ public class LoanService {
 
 
     public void returnBook(Long loanId) {
+        EntityManager em = JPAUtil.getEntityManager();
+        EntityTransaction tx = em.getTransaction();
+
         try {
-            em.getTransaction().begin();
+            tx.begin();
 
             Loan loan = loanRepository.findById(loanId)
-                    .orElseThrow(() -> new LoanException("Loan not found with ID: " + loanId));
+                    .orElseThrow(() -> new LoanException("Loan not found"));
 
             if (loan.getStatus() != LoanStatus.ACTIVE) {
                 throw new LoanException("Loan is not active");
@@ -72,16 +75,21 @@ public class LoanService {
 
             Book book = loan.getBook();
             book.returnCopy();
-            bookRepository.save(book);
 
             loan.setReturnDate(LocalDate.now());
             loan.setStatus(LoanStatus.RETURNED);
-            loanRepository.save(loan);
 
-            em.getTransaction().commit();
+            em.merge(book);
+            em.merge(loan);
+
+            tx.commit();
         } catch (Exception e) {
-            em.getTransaction().rollback();
+            if (tx.isActive()) {
+                tx.rollback();
+            }
             throw new LoanException("Failed to return book: " + e.getMessage());
+        } finally {
+            em.close();
         }
     }
 

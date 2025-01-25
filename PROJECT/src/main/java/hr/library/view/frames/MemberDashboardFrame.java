@@ -5,6 +5,7 @@ import hr.library.service.AuthenticationService;
 import hr.library.service.BookService;
 import hr.library.service.LoanService;
 import hr.library.view.panels.BrowseBooksPanel;
+import hr.library.view.panels.ViewLoansPanel;
 
 import javax.swing.*;
 import java.awt.*;
@@ -110,11 +111,16 @@ public class MemberDashboardFrame extends JFrame implements ActionListener {
     }
 
     private void handleViewLoans() {
-        JOptionPane.showMessageDialog(this,
-                "View Loans functionality coming soon!",
-                "Coming Soon",
-                JOptionPane.INFORMATION_MESSAGE);
-        cardLayout.show(mainPanel, DASHBOARD);
+        ViewLoansPanel loansPanel = new ViewLoansPanel(
+                loanService,
+                member,
+                mainPanel,
+                cardLayout
+        );
+        mainPanel.add(loansPanel, VIEW_LOANS);
+        cardLayout.show(mainPanel, VIEW_LOANS);
+        mainPanel.revalidate();
+        mainPanel.repaint();
     }
 
     private void handleLogout() {
