@@ -4,16 +4,25 @@ import hr.library.model.Member;
 import hr.library.service.AuthenticationService;
 import hr.library.service.BookService;
 import hr.library.service.LoanService;
-import hr.library.service.MemberService;
+import hr.library.view.panels.BrowseBooksPanel;
 
 import javax.swing.*;
 import java.awt.*;
+import java.awt.event.ActionEvent;
+import java.awt.event.ActionListener;
 
-public class MemberDashboardFrame extends JFrame {
+public class MemberDashboardFrame extends JFrame implements ActionListener {
     private final Member member;
     private final AuthenticationService authService;
     private final BookService bookService;
     private final LoanService loanService;
+    private CardLayout cardLayout;
+    private JPanel mainPanel;
+
+    private static final String BROWSE_BOOKS = "BROWSE_BOOKS";
+    private static final String VIEW_LOANS = "VIEW_LOANS";
+    private static final String LOGOUT = "LOGOUT";
+    private static final String DASHBOARD = "DASHBOARD";
 
     public MemberDashboardFrame(Member member, AuthenticationService authService,
                                 BookService bookService, LoanService loanService) {
@@ -32,32 +41,39 @@ public class MemberDashboardFrame extends JFrame {
     }
 
     private void initializeComponents() {
-        // Top Panel
+        // Top Panel with Title
         JPanel topPanel = new JPanel();
         JLabel titleLabel = new JLabel("Member Dashboard - " + member.getUsername());
         titleLabel.setFont(new Font("Arial", Font.BOLD, 24));
         topPanel.add(titleLabel);
 
-        // Center Panel
-        JPanel centerPanel = new JPanel(new GridLayout(2, 1, 10, 10));
+        // Center Panel with Main Buttons
+        JPanel centerPanel = new JPanel(new GridLayout(2, 2, 10, 10));
         centerPanel.setBorder(BorderFactory.createEmptyBorder(10, 10, 10, 10));
 
-        JButton viewBooksButton = createStyledButton("View Available Books", "Browse library catalog");
-        JButton viewLoansButton = createStyledButton("My Loans", "View your current loans");
-        JButton logoutButton = createStyledButton("Logout", "Exit to login screen");
+        JButton browseBooksButton = createStyledButton("Browse Books", "View available books");
+        browseBooksButton.setActionCommand(BROWSE_BOOKS);
+        browseBooksButton.addActionListener(this);
 
-        centerPanel.add(viewBooksButton);
+        JButton viewLoansButton = createStyledButton("View My Loans", "View your current loans");
+        viewLoansButton.setActionCommand(VIEW_LOANS);
+        viewLoansButton.addActionListener(this);
+
+        JButton logoutButton = createStyledButton("Logout", "Exit to login screen");
+        logoutButton.setActionCommand(LOGOUT);
+        logoutButton.addActionListener(this);
+
+        centerPanel.add(browseBooksButton);
         centerPanel.add(viewLoansButton);
         centerPanel.add(logoutButton);
 
-        // Add components to frame
-        add(topPanel, BorderLayout.NORTH);
-        add(centerPanel, BorderLayout.CENTER);
+        // Card Layout Setup
+        cardLayout = new CardLayout();
+        mainPanel = new JPanel(cardLayout);
+        mainPanel.add(centerPanel, DASHBOARD);
 
-        // Button Actions
-        viewBooksButton.addActionListener(e -> handleViewBooks());
-        viewLoansButton.addActionListener(e -> handleViewLoans());
-        logoutButton.addActionListener(e -> handleLogout());
+        add(topPanel, BorderLayout.NORTH);
+        add(mainPanel, BorderLayout.CENTER);
     }
 
     private JButton createStyledButton(String text, String tooltip) {
@@ -67,20 +83,46 @@ public class MemberDashboardFrame extends JFrame {
         return button;
     }
 
-    private void handleViewBooks() {
-        // Implement book browsing functionality
-        JOptionPane.showMessageDialog(this, "Book Catalog Module",
-                "Coming Soon", JOptionPane.INFORMATION_MESSAGE);
+    @Override
+    public void actionPerformed(ActionEvent e) {
+        String command = e.getActionCommand();
+        System.out.println("Action performed: " + command); // Debug log
+
+        switch (command) {
+            case BROWSE_BOOKS -> handleBrowseBooks();
+            case VIEW_LOANS -> handleViewLoans();
+            case LOGOUT -> handleLogout();
+        }
+    }
+
+    private void handleBrowseBooks() {
+        BrowseBooksPanel browsePanel = new BrowseBooksPanel(
+                bookService,
+                loanService,
+                member,
+                mainPanel,
+                cardLayout
+        );
+        mainPanel.add(browsePanel, BROWSE_BOOKS);
+        cardLayout.show(mainPanel, BROWSE_BOOKS);
+        mainPanel.revalidate();
+        mainPanel.repaint();
     }
 
     private void handleViewLoans() {
-        // Implement loan viewing functionality
-        JOptionPane.showMessageDialog(this, "My Loans Module",
-                "Coming Soon", JOptionPane.INFORMATION_MESSAGE);
+        JOptionPane.showMessageDialog(this,
+                "View Loans functionality coming soon!",
+                "Coming Soon",
+                JOptionPane.INFORMATION_MESSAGE);
+        cardLayout.show(mainPanel, DASHBOARD);
     }
 
     private void handleLogout() {
         new LoginFrame(authService, bookService, loanService).setVisible(true);
         this.dispose();
+    }
+
+    public void showDashboard() {
+        cardLayout.show(mainPanel, DASHBOARD);
     }
 }

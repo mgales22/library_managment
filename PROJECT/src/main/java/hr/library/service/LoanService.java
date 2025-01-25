@@ -13,8 +13,11 @@ import hr.library.repository.LoanRepository;
 import hr.library.repository.MemberRepository;
 import hr.library.util.JPAUtil;
 import jakarta.persistence.EntityManager;
+import jakarta.persistence.EntityTransaction;
+
 import java.time.LocalDate;
 import java.util.List;
+import java.util.Optional;
 
 //Implementacija pravila posudbe knjiga
 //LoanService koordinira između Book i Member repozitorija pri stvaranju posudbe
@@ -35,26 +38,23 @@ public class LoanService {
     }
 
     public Loan createLoan(Long memberId, Long bookId, LocalDate dueDate) {
-        EntityManager em = JPAUtil.getEntityManager();
         try {
-            em.getTransaction().begin();
             Member member = memberRepository.findById(memberId)
-                    .orElseThrow(() -> new MemberNotFoundException("Member not found with ID: " + memberId));
+                    .orElseThrow(() -> new MemberNotFoundException("Member not found"));
+
             Book book = bookRepository.findById(bookId)
-                    .orElseThrow(() -> new BookNotFoundException("Book not found with ID: " + bookId));
+                    .orElseThrow(() -> new BookNotFoundException("Book not found"));
+
             if (!book.isAvailable()) {
                 throw new LoanException("Book is not available");
             }
+
             Loan loan = new Loan(member, book, LocalDate.now(), dueDate);
             book.borrowCopy();
-            loanRepository.save(loan);
-            em.getTransaction().commit();
-            return loan;
+            bookRepository.save(book);
+            return loanRepository.save(loan);
         } catch (Exception e) {
-            em.getTransaction().rollback();
             throw new LoanException("Failed to create loan: " + e.getMessage());
-        } finally {
-            em.close();
         }
     }
 

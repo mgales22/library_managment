@@ -4,6 +4,7 @@ import hr.library.model.Loan;
 import hr.library.model.Member;
 import hr.library.model.enums.LoanStatus;
 import jakarta.persistence.EntityManager;
+import jakarta.persistence.EntityTransaction;
 import jakarta.persistence.TypedQuery;
 import java.time.LocalDate;
 import java.util.List;
@@ -19,12 +20,22 @@ public class LoanRepositoryImpl implements LoanRepository {
 
     @Override
     public Loan save(Loan loan) {
-        if (loan.getId() == null) {
-            em.persist(loan);
-        } else {
-            loan = em.merge(loan);
+        EntityTransaction transaction = em.getTransaction();
+        try {
+            transaction.begin();
+            if (loan.getId() == null) {
+                em.persist(loan);
+            } else {
+                loan = em.merge(loan);
+            }
+            transaction.commit();
+            return loan;
+        } catch (Exception e) {
+            if (transaction.isActive()) {
+                transaction.rollback();
+            }
+            throw new RuntimeException("Failed to save loan: " + e.getMessage());
         }
-        return loan;
     }
 
     @Override
