@@ -13,7 +13,9 @@ import javax.swing.*;
 import java.awt.*;
 import java.awt.event.ActionEvent;
 import java.awt.event.ActionListener;
-
+/**
+ * Frame for the admin dashboard.
+ */
 public class AdminDashboardFrame extends JFrame implements ActionListener {
     private final Admin admin;
     private final AuthenticationService authService;
@@ -28,6 +30,14 @@ public class AdminDashboardFrame extends JFrame implements ActionListener {
     private static final String LOGOUT = "LOGOUT";
     private static final String DASHBOARD = "DASHBOARD";
 
+    /**
+     * Instantiates a new {@link AdminDashboardFrame} object.
+     *
+     * @param admin the admin
+     * @param authService the authentication service
+     * @param bookService the book service
+     * @param loanService the loan service
+     */
     public AdminDashboardFrame(Admin admin, AuthenticationService authService,
                                BookService bookService, LoanService loanService) {
         this.admin = admin;
@@ -44,6 +54,9 @@ public class AdminDashboardFrame extends JFrame implements ActionListener {
         initializeComponents();
     }
 
+    /**
+     * Initializes the components of the frame.
+     */
     private void initializeComponents() {
         JPanel topPanel = new JPanel();
         JLabel titleLabel = new JLabel("Admin Dashboard - " + admin.getUsername());
@@ -81,7 +94,13 @@ public class AdminDashboardFrame extends JFrame implements ActionListener {
         add(topPanel, BorderLayout.NORTH);
         add(mainPanel, BorderLayout.CENTER);
     }
-
+    /**
+     * Creates a styled button.
+     *
+     * @param text the text of the button
+     * @param tooltip the tooltip of the button
+     * @return the created button
+     */
     private JButton createStyledButton(String text, String tooltip) {
         JButton button = new JButton(text);
         button.setToolTipText(tooltip);
@@ -101,7 +120,9 @@ public class AdminDashboardFrame extends JFrame implements ActionListener {
             case LOGOUT -> handleLogout();
         }
     }
-
+    /**
+     * Handles the manage books action.
+     */
     private void handleManageBooks() {
         BookManagementPanel bookPanel = new BookManagementPanel(bookService,mainPanel,cardLayout);
         mainPanel.add(bookPanel, "BOOKS");
@@ -109,7 +130,9 @@ public class AdminDashboardFrame extends JFrame implements ActionListener {
         mainPanel.revalidate();
         mainPanel.repaint();
     }
-
+    /**
+     * Handles the manage members action.
+     */
     private void handleManageMembers() {
         ManageMembersPanel membersPanel = new ManageMembersPanel(authService.getMemberService(), mainPanel, cardLayout);
         mainPanel.add(membersPanel, MANAGE_MEMBERS);
@@ -117,7 +140,9 @@ public class AdminDashboardFrame extends JFrame implements ActionListener {
         mainPanel.revalidate();
         mainPanel.repaint();
     }
-
+    /**
+     * Handles the view reports action.
+     */
     private void handleViewReports() {
         ViewReportsPanel reportsPanel = new ViewReportsPanel(
                 bookService,
@@ -129,12 +154,16 @@ public class AdminDashboardFrame extends JFrame implements ActionListener {
         mainPanel.add(reportsPanel, VIEW_REPORTS);
         cardLayout.show(mainPanel, VIEW_REPORTS);
     }
-
+    /**
+     * Handles the logout action.
+     */
     private void handleLogout() {
         new LoginFrame(authService, bookService, loanService).setVisible(true);
         this.dispose();
     }
-
+    /**
+     * Shows the dashboard.
+     */
     public void showDashboard() {
         cardLayout.show(mainPanel, DASHBOARD);
     }

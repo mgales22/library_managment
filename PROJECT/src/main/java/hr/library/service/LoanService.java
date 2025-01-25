@@ -21,12 +21,23 @@ import java.util.Optional;
 
 //Implementacija pravila posudbe knjiga
 //LoanService koordinira između Book i Member repozitorija pri stvaranju posudbe
+/**
+ * Service for managing loan operations.
+ */
 public class LoanService {
     private final LoanRepository loanRepository;
     private final BookRepository bookRepository;
     private final MemberRepository memberRepository;
     private final EntityManager em;
 
+    /**
+     * Instantiates a new {@link LoanService} object.
+     *
+     * @param loanRepository the {@link LoanRepository} to use
+     * @param bookRepository the {@link BookRepository} to use
+     * @param memberRepository the {@link MemberRepository} to use
+     * @param em the {@link EntityManager} to use
+     */
     public LoanService(LoanRepository loanRepository,
                        BookRepository bookRepository,
                        MemberRepository memberRepository,
@@ -37,6 +48,14 @@ public class LoanService {
         this.em = em;
     }
 
+    /**
+     * Creates a new loan.
+     *
+     * @param memberId the ID of the member
+     * @param bookId the ID of the book
+     * @param dueDate the due date for returning the book
+     * @return the created loan
+     */
     public Loan createLoan(Long memberId, Long bookId, LocalDate dueDate) {
         try {
             Member member = memberRepository.findById(memberId)
@@ -59,6 +78,11 @@ public class LoanService {
     }
 
 
+    /**
+     * Returns a borrowed book.
+     *
+     * @param loanId the ID of the loan
+     */
     public void returnBook(Long loanId) {
         EntityManager em = JPAUtil.getEntityManager();
         EntityTransaction tx = em.getTransaction();
@@ -93,11 +117,23 @@ public class LoanService {
         }
     }
 
+    /**
+     * Finds a loan by its ID.
+     *
+     * @param id the ID of the loan
+     * @return the found loan
+     */
     public Loan findLoanById(Long id) {
         return loanRepository.findById(id)
                 .orElseThrow(() -> new LoanException("Loan not found with ID: " + id));
     }
 
+    /**
+     * Finds loans by member.
+     *
+     * @param member the member
+     * @return the list of loans for the member
+     */
     public List<Loan> findByMember(Member member) {
         try {
             return loanRepository.findByMember(member);
@@ -106,6 +142,12 @@ public class LoanService {
         }
     }
 
+    /**
+     * Finds loans by status.
+     *
+     * @param status the status of the loans
+     * @return the list of loans with the given status
+     */
     public List<Loan> findByStatus(LoanStatus status) {
         try {
             return loanRepository.findByStatus(status);
@@ -114,6 +156,11 @@ public class LoanService {
         }
     }
 
+    /**
+     * Finds overdue loans.
+     *
+     * @return the list of overdue loans
+     */
     public List<Loan> findOverdueLoans() {
         List<Loan> overdueLoans = loanRepository.findOverdueLoans();
         EntityManager em = JPAUtil.getEntityManager();

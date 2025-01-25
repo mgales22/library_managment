@@ -14,14 +14,27 @@ import java.util.Optional;
 
 //Odvajanje poslovne logike od repozitorija
 //Upravljanje transakcijama između više repozitorija
-
+/**
+ * Service for managing book operations.
+ */
 public class BookService {
     private final BookRepository bookRepository;
 
+    /**
+     * Instantiates a new {@link BookService} object.
+     *
+     * @param bookRepository the {@link BookRepository} to use
+     */
     public BookService(BookRepository bookRepository) {
         this.bookRepository = bookRepository;
     }
 
+    /**
+     * Adds a new book.
+     *
+     * @param book the book to add
+     * @return the added book
+     */
     public Book addBook(Book book) {
         try {
             EntityManager em = JPAUtil.getEntityManager();
@@ -40,16 +53,34 @@ public class BookService {
         }
     }
 
+    /**
+     * Finds a book by its ID.
+     *
+     * @param id the ID of the book
+     * @return the found book
+     */
     public Book findBookById(Long id) {
         return bookRepository.findById(id)
                 .orElseThrow(() -> new BookNotFoundException("Book not found with ID: " + id));
     }
 
+    /**
+     * Finds a book by its ISBN.
+     *
+     * @param isbn the ISBN of the book
+     * @return the found book
+     */
     public Book findBookByIsbn(String isbn) {
         return bookRepository.findByIsbn(isbn)
                 .orElseThrow(() -> new BookNotFoundException("Book not found with ISBN: " + isbn));
     }
 
+    /**
+     * Finds books by author.
+     *
+     * @param author the author of the books
+     * @return the list of found books
+     */
     public List<Book> findByAuthor(String author) {
         try {
             return bookRepository.findByAuthor(author);
@@ -58,6 +89,12 @@ public class BookService {
         }
     }
 
+    /**
+     * Finds books by status.
+     *
+     * @param status the status of the books
+     * @return the list of found books
+     */
     public List<Book> findByStatus(BookStatus status) {
         try {
             return bookRepository.findByStatus(status);
@@ -66,6 +103,11 @@ public class BookService {
         }
     }
 
+    /**
+     * Finds all books.
+     *
+     * @return the list of all books
+     */
     public List<Book> findAll() {
         try {
             return bookRepository.findAll();
@@ -74,6 +116,11 @@ public class BookService {
         }
     }
 
+    /**
+     * Deletes a book.
+     *
+     * @param book the book to delete
+     */
     public void deleteBook(Book book) {
         try {
             EntityManager em = JPAUtil.getEntityManager();
@@ -92,6 +139,12 @@ public class BookService {
         }
     }
 
+    /**
+     * Checks if a book is available.
+     *
+     * @param bookId the ID of the book
+     * @return true if the book is available, false otherwise
+     */
     public boolean isBookAvailable(Long bookId) {
         try {
             return findBookById(bookId).isAvailable();

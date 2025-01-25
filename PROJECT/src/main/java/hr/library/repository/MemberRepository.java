@@ -5,7 +5,9 @@ import hr.library.model.enums.MemberStatus;
 
 import java.util.List;
 import java.util.Optional;
-
+/**
+ * Repository for managing {@link Member} entities.
+ */
 public interface MemberRepository {
     Member save(Member member);
     Optional<Member> findById(Long id);

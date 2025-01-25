@@ -17,7 +17,9 @@ import javax.swing.table.DefaultTableModel;
 import java.awt.*;
 import java.time.LocalDate;
 import java.util.List;
-
+/**
+ * Panel for browsing and borrowing books.
+ */
 public class BrowseBooksPanel extends JPanel {
     private final BookService bookService;
     private final LoanService loanService;
@@ -30,7 +32,15 @@ public class BrowseBooksPanel extends JPanel {
     private JComboBox<String> filterTypeComboBox;
     private BookFilterStrategy currentFilter;
     private List<Book> currentBooks;
-
+    /**
+     * Instantiates a new {@link BrowseBooksPanel} object.
+     *
+     * @param bookService the {@link BookService} to use
+     * @param loanService the {@link LoanService} to use
+     * @param member the member
+     * @param mainPanel the main panel
+     * @param cardLayout the card layout
+     */
     public BrowseBooksPanel(BookService bookService, LoanService loanService,
                             Member member, JPanel mainPanel, CardLayout cardLayout) {
         this.bookService = bookService;
@@ -44,7 +54,9 @@ public class BrowseBooksPanel extends JPanel {
         initializeComponents();
         loadBooks();
     }
-
+    /**
+     * Initializes the components of the panel.
+     */
     private void initializeComponents() {
         // Search and Filter Panel
         JPanel topPanel = new JPanel(new FlowLayout(FlowLayout.LEFT));
@@ -96,7 +108,9 @@ public class BrowseBooksPanel extends JPanel {
         add(scrollPane, BorderLayout.CENTER);
         add(buttonPanel, BorderLayout.SOUTH);
     }
-
+    /**
+     * Applies the selected filter to the book list.
+     */
     private void applyFilter() {
         String filterType = (String) filterTypeComboBox.getSelectedItem();
         String searchValue = searchField.getText().trim();
@@ -120,7 +134,9 @@ public class BrowseBooksPanel extends JPanel {
             JOptionPane.showMessageDialog(this, "Please enter a valid year");
         }
     }
-
+    /**
+     * Refreshes the table with the applied filter.
+     */
     private void refreshTableWithFilter() {
         if (currentFilter != null) {
             List<Book> filteredBooks = currentFilter.filter(currentBooks);
@@ -130,6 +146,9 @@ public class BrowseBooksPanel extends JPanel {
         }
     }
 
+    /**
+     * Resets the filters and reloads the book list.
+     */
     private void resetFilters() {
         currentFilter = null;
         filterTypeComboBox.setSelectedItem("No Filter");
@@ -137,11 +156,17 @@ public class BrowseBooksPanel extends JPanel {
         refreshTableWithFilter();
     }
 
+    /**
+     * Loads the books into the table.
+     */
     private void loadBooks() {
         currentBooks = bookService.findAll();
         updateTableData(currentBooks);
     }
 
+    /**
+     * Searches for books based on the search term.
+     */
     private void searchBooks() {
         String searchTerm = searchField.getText().trim();
         if (searchTerm.isEmpty()) {
@@ -153,6 +178,11 @@ public class BrowseBooksPanel extends JPanel {
         refreshTableWithFilter();
     }
 
+    /**
+     * Updates the table data with the given list of books.
+     *
+     * @param books the list of books
+     */
     private void updateTableData(List<Book> books) {
         tableModel.setRowCount(0);
         for (Book book : books) {
@@ -167,6 +197,9 @@ public class BrowseBooksPanel extends JPanel {
         }
     }
 
+    /**
+     * Handles the borrow book action.
+     */
     private void handleBorrowBook() {
         int selectedRow = bookTable.getSelectedRow();
         if (selectedRow == -1) {

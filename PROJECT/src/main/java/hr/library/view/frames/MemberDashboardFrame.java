@@ -11,7 +11,9 @@ import javax.swing.*;
 import java.awt.*;
 import java.awt.event.ActionEvent;
 import java.awt.event.ActionListener;
-
+/**
+ * Frame for the member dashboard.
+ */
 public class MemberDashboardFrame extends JFrame implements ActionListener {
     private final Member member;
     private final AuthenticationService authService;
@@ -24,7 +26,14 @@ public class MemberDashboardFrame extends JFrame implements ActionListener {
     private static final String VIEW_LOANS = "VIEW_LOANS";
     private static final String LOGOUT = "LOGOUT";
     private static final String DASHBOARD = "DASHBOARD";
-
+    /**
+     * Instantiates a new {@link MemberDashboardFrame} object.
+     *
+     * @param member the member
+     * @param authService the authentication service
+     * @param bookService the book service
+     * @param loanService the loan service
+     */
     public MemberDashboardFrame(Member member, AuthenticationService authService,
                                 BookService bookService, LoanService loanService) {
         this.member = member;
@@ -40,7 +49,9 @@ public class MemberDashboardFrame extends JFrame implements ActionListener {
 
         initializeComponents();
     }
-
+    /**
+     * Initializes the components of the frame.
+     */
     private void initializeComponents() {
         // Top Panel with Title
         JPanel topPanel = new JPanel();
@@ -76,7 +87,13 @@ public class MemberDashboardFrame extends JFrame implements ActionListener {
         add(topPanel, BorderLayout.NORTH);
         add(mainPanel, BorderLayout.CENTER);
     }
-
+    /**
+     * Creates a styled button.
+     *
+     * @param text the text of the button
+     * @param tooltip the tooltip of the button
+     * @return the created button
+     */
     private JButton createStyledButton(String text, String tooltip) {
         JButton button = new JButton(text);
         button.setToolTipText(tooltip);
@@ -95,7 +112,9 @@ public class MemberDashboardFrame extends JFrame implements ActionListener {
             case LOGOUT -> handleLogout();
         }
     }
-
+    /**
+     * Handles the browse books action.
+     */
     private void handleBrowseBooks() {
         BrowseBooksPanel browsePanel = new BrowseBooksPanel(
                 bookService,
@@ -109,7 +128,9 @@ public class MemberDashboardFrame extends JFrame implements ActionListener {
         mainPanel.revalidate();
         mainPanel.repaint();
     }
-
+    /**
+     * Handles the view loans action.
+     */
     private void handleViewLoans() {
         ViewLoansPanel loansPanel = new ViewLoansPanel(
                 loanService,
@@ -122,7 +143,9 @@ public class MemberDashboardFrame extends JFrame implements ActionListener {
         mainPanel.revalidate();
         mainPanel.repaint();
     }
-
+    /**
+     * Handles the logout action.
+     */
     private void handleLogout() {
         new LoginFrame(authService, bookService, loanService).setVisible(true);
         this.dispose();

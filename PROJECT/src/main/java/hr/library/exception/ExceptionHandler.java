@@ -2,7 +2,9 @@ package hr.library.exception;
 
 import java.util.logging.Level;
 import java.util.logging.Logger;
-
+/**
+ * Exception handler class that logs exceptions to the console.
+ */
 public class ExceptionHandler {
     private static final Logger logger = Logger.getLogger(ExceptionHandler.class.getName());
 

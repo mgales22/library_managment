@@ -7,7 +7,9 @@ import javax.swing.*;
 import javax.swing.table.DefaultTableModel;
 import java.awt.*;
 import java.util.List;
-
+/**
+ * Panel for managing member operations.
+ */
 public class ManageMembersPanel extends JPanel {
 
     private final DefaultTableModel tableModel;
@@ -16,6 +18,13 @@ public class ManageMembersPanel extends JPanel {
     private final JPanel mainPanel;
     private final CardLayout cardLayout;
 
+    /**
+     * Instantiates a new {@link ManageMembersPanel} object.
+     *
+     * @param memberService the {@link MemberService} to use
+     * @param mainPanel the main panel
+     * @param cardLayout the card layout
+     */
     public ManageMembersPanel(MemberService memberService, JPanel mainPanel, CardLayout cardLayout) {
         this.memberService = memberService;
         this.mainPanel = mainPanel;
@@ -44,6 +53,9 @@ public class ManageMembersPanel extends JPanel {
         add(buttonPanel, BorderLayout.SOUTH);
     }
 
+    /**
+     * Loads the members into the table.
+     */
     private void loadMembers() {
         tableModel.setRowCount(0); // Clear existing rows
         List<Member> members = memberService.getAllMembers();
@@ -52,6 +64,9 @@ public class ManageMembersPanel extends JPanel {
         }
     }
 
+    /**
+     * Deletes the selected member.
+     */
     private void deleteMember() {
         int selectedRow = memberTable.getSelectedRow();
         if (selectedRow != -1) {
@@ -71,6 +86,9 @@ public class ManageMembersPanel extends JPanel {
         }
     }
 
+    /**
+     * Goes back to the dashboard.
+     */
     private void goBackToDashboard() {
         cardLayout.show(mainPanel, "DASHBOARD");
     }

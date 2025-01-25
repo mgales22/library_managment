@@ -4,7 +4,9 @@ import hr.library.model.enums.BookStatus;
 import jakarta.persistence.*;
 import java.util.HashSet;
 import java.util.Set;
-
+/**
+ * Entity representing a book in the library.
+ */
 @Entity
 @Table(name = "books")
 public class Book {
@@ -46,6 +48,16 @@ public class Book {
 
     protected Book() {}
 
+    /**
+     * Creates a new book with the given parameters.
+     *
+     * @param isbn the ISBN of the book
+     * @param title the title of the book
+     * @param author the author of the book
+     * @param publicationYear the publication year of the book
+     * @param publisher the publisher of the book
+     * @param totalCopies the total number of copies of the book
+     */
     public Book(String isbn, String title, String author, Integer publicationYear,
                 String publisher, Integer totalCopies) {
         this.isbn = isbn;
@@ -110,6 +122,11 @@ public class Book {
         return availableCopies > 0;
     }
 
+    /**
+     * Borrows a copy of the book.
+     *
+     * @return {@code true} if the book was successfully borrowed, {@code false} otherwise
+     */
     public boolean borrowCopy() {
         if (isAvailable()) {
             availableCopies--;
@@ -121,6 +138,9 @@ public class Book {
         return false;
     }
 
+    /**
+     * Returns a copy of the book.
+     */
     public void returnCopy() {
         if (availableCopies < totalCopies) {
             availableCopies++;

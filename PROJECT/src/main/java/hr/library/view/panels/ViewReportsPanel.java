@@ -16,7 +16,9 @@ import java.time.LocalDate;
 import java.util.List;
 import java.util.Map;
 import java.util.stream.Collectors;
-
+/**
+ * Panel for viewing reports.
+ */
 public class ViewReportsPanel extends JPanel {
     private final BookService bookService;
     private final LoanService loanService;
@@ -25,7 +27,15 @@ public class ViewReportsPanel extends JPanel {
     private final CardLayout cardLayout;
     private DefaultTableModel bookStatsModel;
     private DefaultTableModel overdueLoansModel;
-
+    /**
+     * Instantiates a new {@link ViewReportsPanel} object.
+     *
+     * @param bookService the {@link BookService} to use
+     * @param loanService the {@link LoanService} to use
+     * @param memberService the {@link MemberService} to use
+     * @param mainPanel the main panel
+     * @param cardLayout the card layout
+     */
     public ViewReportsPanel(BookService bookService, LoanService loanService,
                             MemberService memberService, JPanel mainPanel,
                             CardLayout cardLayout) {
@@ -41,6 +51,9 @@ public class ViewReportsPanel extends JPanel {
         loadData();
     }
 
+    /**
+     * Initializes the components of the panel.
+     */
     private void initializeComponents() {
         JPanel contentPanel = new JPanel(new GridLayout(2, 1, 10, 10));
 
@@ -78,11 +91,17 @@ public class ViewReportsPanel extends JPanel {
         add(buttonPanel, BorderLayout.SOUTH);
     }
 
+    /**
+     * Loads the data for the reports.
+     */
     private void loadData() {
         loadBookStatistics();
         loadOverdueLoans();
     }
 
+    /**
+     * Loads the book statistics.
+     */
     private void loadBookStatistics() {
         bookStatsModel.setRowCount(0);
         List<Book> allBooks = bookService.findAll();
@@ -98,6 +117,9 @@ public class ViewReportsPanel extends JPanel {
         }
     }
 
+    /**
+     * Loads the overdue loans.
+     */
     private void loadOverdueLoans() {
         overdueLoansModel.setRowCount(0);
         List<Loan> overdueLoans = loanService.findOverdueLoans();

@@ -9,6 +9,9 @@ import javax.swing.table.DefaultTableModel;
 import java.awt.*;
 import java.util.List;
 
+/**
+ * Panel for managing book operations.
+ */
 public class BookManagementPanel extends JPanel {
     private final BookService bookService;
     private final JPanel mainPanel;
@@ -16,7 +19,13 @@ public class BookManagementPanel extends JPanel {
     private JTable bookTable;
     private DefaultTableModel tableModel;
     private JTextField isbnField, titleField, authorField, yearField, publisherField, copiesField;
-
+    /**
+     * Instantiates a new {@link BookManagementPanel} object.
+     *
+     * @param bookService the {@link BookService} to use
+     * @param mainPanel the main panel
+     * @param cardLayout the card layout
+     */
     public BookManagementPanel(BookService bookService, JPanel mainPanel, CardLayout cardLayout) {
         this.bookService = bookService;
         this.mainPanel = mainPanel;
@@ -27,7 +36,9 @@ public class BookManagementPanel extends JPanel {
         initializeComponents();
         loadBooks();
     }
-
+    /**
+     * Initializes the components of the panel.
+     */
     private void initializeComponents() {
         // Form Panel
         JPanel formPanel = new JPanel(new GridLayout(6, 2, 5, 5));
@@ -95,6 +106,9 @@ public class BookManagementPanel extends JPanel {
             deleteButton.setEnabled(selectedRow != -1);
         });
     }
+    /**
+     * Handles the return action.
+     */
     private void handleReturn() {
         JFrame parentFrame = (JFrame) SwingUtilities.getWindowAncestor(this);
         if (parentFrame instanceof AdminDashboardFrame adminDashboardFrame) {
@@ -103,6 +117,9 @@ public class BookManagementPanel extends JPanel {
     }
 
 
+    /**
+     * Handles the add book action.
+     */
     public void handleAddBook() {
         try {
             validateFields();
@@ -125,6 +142,9 @@ public class BookManagementPanel extends JPanel {
     }
 
 
+    /**
+     * Handles the delete book action.
+     */
     public void handleDeleteBook() {
         int selectedRow = bookTable.getSelectedRow();
         if (selectedRow != -1) {
@@ -142,7 +162,9 @@ public class BookManagementPanel extends JPanel {
             }
         }
     }
-
+    /**
+     * Validates the input fields.
+     */
     private void validateFields() {
         if (isbnField.getText().trim().isEmpty() ||
                 titleField.getText().trim().isEmpty() ||
@@ -153,7 +175,9 @@ public class BookManagementPanel extends JPanel {
             throw new IllegalArgumentException("All fields are required");
         }
     }
-
+    /**
+     * Clears the input fields.
+     */
     private void clearFields() {
         isbnField.setText("");
         titleField.setText("");
@@ -162,7 +186,9 @@ public class BookManagementPanel extends JPanel {
         publisherField.setText("");
         copiesField.setText("");
     }
-
+    /**
+     * Loads the books into the table.
+     */
     private void loadBooks() {
         tableModel.setRowCount(0);
         List<Book> books = bookService.findAll();
@@ -170,7 +196,11 @@ public class BookManagementPanel extends JPanel {
             addBookToTable(book);
         }
     }
-
+    /**
+     * Adds a book to the table.
+     *
+     * @param book the book to add
+     */
     private void addBookToTable(Book book) {
         tableModel.addRow(new Object[]{
                 book.getIsbn(),

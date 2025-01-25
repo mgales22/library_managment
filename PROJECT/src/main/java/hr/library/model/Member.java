@@ -9,6 +9,10 @@ import java.util.HashSet;
 import java.util.Set;
 import java.util.stream.Collectors;
 
+/**
+ * Represents a member in the library system.
+ */
+
 @Entity
 @Table(name = "members")
 public class Member extends User {

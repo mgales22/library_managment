@@ -10,7 +10,9 @@ import javax.swing.table.DefaultTableModel;
 import java.awt.*;
 import java.time.LocalDate;
 import java.util.List;
-
+/**
+ * Goes back to the dashboard.
+ */
 public class ViewLoansPanel extends JPanel {
     private final LoanService loanService;
     private final Member member;
@@ -18,6 +20,14 @@ public class ViewLoansPanel extends JPanel {
     private final CardLayout cardLayout;
     private DefaultTableModel tableModel;
 
+    /**
+     * Instantiates a new {@link ViewLoansPanel} object.
+     *
+     * @param loanService the {@link LoanService} to use
+     * @param member the member
+     * @param mainPanel the main panel
+     * @param cardLayout the card layout
+     */
     public ViewLoansPanel(LoanService loanService, Member member,
                           JPanel mainPanel, CardLayout cardLayout) {
         this.loanService = loanService;
@@ -31,6 +41,9 @@ public class ViewLoansPanel extends JPanel {
         loadLoans();
     }
 
+    /**
+     * Initializes the components of the panel.
+     */
     private void initializeComponents() {
         // Title Panel
         JPanel titlePanel = new JPanel();
@@ -66,6 +79,9 @@ public class ViewLoansPanel extends JPanel {
         add(buttonPanel, BorderLayout.SOUTH);
     }
 
+    /**
+     * Loads the loans into the table.
+     */
     private void loadLoans() {
         tableModel.setRowCount(0);
         List<Loan> loans = loanService.findByMember(member);
@@ -87,6 +103,11 @@ public class ViewLoansPanel extends JPanel {
         }
     }
 
+    /**
+     * Handles the return book action.
+     *
+     * @param selectedRow the selected row
+     */
     private void handleReturnBook(int selectedRow) {
         if (selectedRow == -1) {
             JOptionPane.showMessageDialog(this,

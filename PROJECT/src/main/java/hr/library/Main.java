@@ -8,7 +8,9 @@ import hr.library.view.frames.RegistrationFrame;
 import jakarta.persistence.EntityManager;
 
 import javax.swing.*;
-
+/**
+ * Main class of the application.
+ */
 public class Main {
     public static void main(String[] args) {
         SwingUtilities.invokeLater(() -> {
@@ -17,6 +19,11 @@ public class Main {
         });
     }
 
+    /**
+     * Initializes the services and the main frame of the application.
+     *
+     * @param em the {@link EntityManager} to use
+     */
     private static void initializeServices(EntityManager em) {
         System.out.println("EntityManager state: " + em.isOpen()); //debug
 

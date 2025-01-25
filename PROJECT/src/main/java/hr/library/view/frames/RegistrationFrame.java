@@ -6,10 +6,17 @@ import hr.library.service.AuthenticationService;
 import javax.swing.*;
 import java.awt.*;
 import java.util.UUID;
-
+/**
+ * Frame for the member registration.
+ */
 public class RegistrationFrame extends JFrame {
     private final AuthenticationService authService;
 
+    /**
+     * Instantiates a new {@link RegistrationFrame} object.
+     *
+     * @param authService the authentication service
+     */
     public RegistrationFrame(AuthenticationService authService) {
         this.authService = authService;
 
@@ -19,6 +26,13 @@ public class RegistrationFrame extends JFrame {
         setLocationRelativeTo(null);
         setLayout(new BorderLayout(10, 10));
 
+        initializeComponents();
+    }
+
+    /**
+     * Initializes the components of the frame.
+     */
+    private void initializeComponents() {
         // Title Panel
         JPanel titlePanel = new JPanel();
         JLabel titleLabel = new JLabel("Member Registration");
@@ -61,29 +75,29 @@ public class RegistrationFrame extends JFrame {
         // Register Button Action
         registerButton.addActionListener(e -> {
             try {
-                // Prikupljanje podataka iz polja
+                // Collect data from fields
                 String username = usernameField.getText();
                 String password = new String(passwordField.getPassword());
                 String email = emailField.getText();
                 String firstName = firstNameField.getText();
                 String lastName = lastNameField.getText();
 
-                // Validacija unosa
+                // Validate input
                 if (validateFields(username, password, email, firstName, lastName)) {
-                    // Stvaranje novog člana
+                    // Create new member
                     Member newMember = new Member(username, password, email, firstName, lastName, generateMemberNumber());
 
-                    // Pozivanje servisa za registraciju
+                    // Call registration service
                     try {
                         authService.registerMember(newMember);
-                        System.out.println("Član uspješno registriran: " + newMember.getUsername());
+                        System.out.println("Member successfully registered: " + newMember.getUsername());
                         JOptionPane.showMessageDialog(this, "Registration successful!", "Success", JOptionPane.INFORMATION_MESSAGE);
                     } catch (Exception ex) {
-                        System.err.println("Greška prilikom registracije: " + ex.getMessage());
+                        System.err.println("Error during registration: " + ex.getMessage());
                         JOptionPane.showMessageDialog(this, "Registration failed: " + ex.getMessage(), "Error", JOptionPane.ERROR_MESSAGE);
                     }
 
-                    // Potvrda i zatvaranje
+                    // Confirmation and close
                     JOptionPane.showMessageDialog(this, "Registration successful!", "Success", JOptionPane.INFORMATION_MESSAGE);
                     dispose();
                 }
@@ -96,6 +110,16 @@ public class RegistrationFrame extends JFrame {
         cancelButton.addActionListener(e -> dispose());
     }
 
+    /**
+     * Validates the input fields.
+     *
+     * @param username the username
+     * @param password the password
+     * @param email the email
+     * @param firstName the first name
+     * @param lastName the last name
+     * @return true if all fields are valid, false otherwise
+     */
     private boolean validateFields(String username, String password, String email, String firstName, String lastName) {
         if (username.trim().isEmpty() || password.trim().isEmpty() || email.trim().isEmpty() ||
                 firstName.trim().isEmpty() || lastName.trim().isEmpty()) {
@@ -116,6 +140,11 @@ public class RegistrationFrame extends JFrame {
         return true;
     }
 
+    /**
+     * Generates a unique member number.
+     *
+     * @return the generated member number
+     */
     private String generateMemberNumber() {
         return "M" + UUID.randomUUID().toString().substring(0, 8).toUpperCase();
     }

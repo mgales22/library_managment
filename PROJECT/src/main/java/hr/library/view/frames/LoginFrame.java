@@ -8,11 +8,21 @@ import hr.library.service.*;
 import javax.swing.*;
 import java.awt.*;
 
+/**
+ * Frame for the login screen.
+ */
 public class LoginFrame extends JFrame {
     private final AuthenticationService authService;
     private final BookService bookService;
     private final LoanService loanService;
 
+    /**
+     * Instantiates a new {@link LoginFrame} object.
+     *
+     * @param authService the authentication service
+     * @param bookService the book service
+     * @param loanService the loan service
+     */
     public LoginFrame(AuthenticationService authService, BookService bookService, LoanService loanService) {
         this.authService = authService;
         this.bookService = bookService;
@@ -26,7 +36,9 @@ public class LoginFrame extends JFrame {
 
         initializeComponents();
     }
-
+    /**
+     * Initializes the components of the frame.
+     */
     private void initializeComponents() {
         // Top panel with title and register button
         JPanel topPanel = new JPanel(new BorderLayout());
@@ -68,7 +80,12 @@ public class LoginFrame extends JFrame {
         add(buttonPanel, BorderLayout.SOUTH);
     }
 
-
+    /**
+     * Handles the login action.
+     *
+     * @param username the username
+     * @param password the password
+     */
     private void handleLogin(String username, String password) {
         try {
             if (authService.authenticateUser(username, password)) {
@@ -92,7 +109,9 @@ public class LoginFrame extends JFrame {
                     JOptionPane.ERROR_MESSAGE);
         }
     }
-
+    /**
+     * Handles the register action.
+     */
     private void handleRegister() {
         new RegistrationFrame(authService).setVisible(true);
     }

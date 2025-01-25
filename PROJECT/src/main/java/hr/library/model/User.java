@@ -6,6 +6,9 @@ import java.io.Serializable;
 import java.time.LocalDateTime;
 
 //JPA (Java(Jakarta) Persistence API) anotacije za mapiranje Java klasa u tablice baze podataka
+/**
+ * Represents a user in the library system.
+ */
 @Entity
 @Table(name = "users")
 @Inheritance(strategy = InheritanceType.JOINED)

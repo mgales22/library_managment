@@ -3,7 +3,9 @@ package hr.library.model;
 import hr.library.model.enums.LoanStatus;
 import jakarta.persistence.*;
 import java.time.LocalDate;
-
+/**
+ * Entity representing a loan of a book to a member.
+ */
 @Entity
 @Table(name = "loans")
 public class Loan {
@@ -35,6 +37,14 @@ public class Loan {
 
     protected Loan() {}
 
+    /**
+     * Creates a new loan with the given parameters.
+     *
+     * @param member the member who is borrowing the book
+     * @param book the book being borrowed
+     * @param loanDate the date the book was borrowed
+     * @param dueDate the date the book is due to be returned
+     */
     public Loan(Member member, Book book, LocalDate loanDate, LocalDate dueDate) {
         this.member = member;
         this.book = book;
@@ -79,6 +89,11 @@ public class Loan {
         return returnDate;
     }
 
+    /**
+     * Sets the date the book was returned and updates the status of the loan.
+     *
+     * @param returnDate the date the book was returned
+     */
     public void setReturnDate(LocalDate returnDate) {
         this.returnDate = returnDate;
         if (returnDate != null) {
@@ -86,10 +101,20 @@ public class Loan {
         }
     }
 
+    /**
+     * Calculates the number of days the loan is overdue.
+     *
+     * @return the number of days the loan is overdue
+     */
     public LoanStatus getStatus() {
         return status;
     }
 
+    /**
+     * Sets the status of the loan.
+     *
+     * @param status the status of the loan
+     */
     public void setStatus(LoanStatus status) {
         this.status = status;
     }
