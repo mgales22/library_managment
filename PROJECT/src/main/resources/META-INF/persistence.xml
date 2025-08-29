@@ -7,9 +7,9 @@
         <class>hr.library.model.Loan</class>
         <properties>
             <!-- URL s SSL konekcijom -->
-            <property name="jakarta.persistence.jdbc.url" value="jdbc:postgresql://library-do-user-18868342-0.e.db.ondigitalocean.com:25060/defaultdb?sslmode=require"/>
-            <property name="jakarta.persistence.jdbc.user" value="doadmin"/>
-            <property name="jakarta.persistence.jdbc.password" value="AVNS_6t6Ay9QMTkyCf04BxMV"/>
+            <property name="jakarta.persistence.jdbc.url" value="(postgresql url)"/>
+            <property name="jakarta.persistence.jdbc.user" value="(your username)"/>
+            <property name="jakarta.persistence.jdbc.password" value="(your password)"/>
             <property name="jakarta.persistence.jdbc.driver" value="org.postgresql.Driver"/>
 
             <!-- Hibernate postavke -->
